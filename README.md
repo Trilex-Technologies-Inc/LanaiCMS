@@ -81,6 +81,16 @@ Media adds its metadata and Explorer registration columns on an administrator vi
 
 Explorer Trash must be outside the public website and writable by PHP. Its location can be configured in `config.inc.php`; see the Explorer guide. Include that directory in backups if deleted and replaced versions need to be retained. Raw file URLs already embedded in content are not rewritten when files move.
 
+### Upgrading a 3.0 database to 3.3b
+
+1. Back up the database and site files, and test the upgrade on a staging copy first.
+2. Deploy the 3.3b files while retaining the existing `config.inc.php`, uploaded files, and data directories.
+3. Either run `php install/upgrade_3.0_to_3.3b.php` from the site root using PHP CLI, or open `install/upgrade_3.0_to_3.3b.php` over HTTPS in a browser. The web form requires an active administrator's username and password (plus an authenticator code if MFA is enabled), a CSRF token, a backup confirmation, and the typed word `UPGRADE`; failed logins are rate-limited. The configured database account needs `SELECT`, `INSERT`, `UPDATE`, `CREATE`, and `ALTER` permissions.
+4. Review the result for failures, then verify administrator and member sign-in, content, media, roles, and cookie preferences.
+5. Remove `install/upgrade_3.0_to_3.3b.php` from the deployed copy after a successful run.
+
+The migration is rerunnable and only adds or widens schema and seeds missing 3.3b role/module records. It maps legacy `m` accounts without a role to Editor and `u` accounts without a role to Subscriber; existing role assignments and administrator accounts are left unchanged. It does not drop older tables or convert retired News/log data. The legacy CAPTCHA image endpoint is served separately from the database; if it fails after upgrading, check the deployed `images/captcha.php`, its font file, PHP GD/FreeType support, and the web-server/PHP error log.
+
 ## Development checks
 
 Run the isolated checks from the repository root:

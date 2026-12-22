@@ -23,10 +23,23 @@ try {
             throw new RuntimeException("Unexpected core file $name");
         }
     }
-    $zip->extractTo($root,['administrator/packages.php','administrator/packages.json','include/lanai/packages.php']);
+    $zip->extractTo($root,['administrator/packages.php','administrator/packages.json','include/lanai/packages.php','modules/module/setting/packages.php']);
     $zip->close();
-    mkdir($root.'/modules');
+    define('LANAI_ADMIN_REQUEST', true);
+    $renderPackages = static function(bool $installed=false) use ($root): string {
+        $isFullAdmin = true;
+        $sys_lanai = new class { public function renderCsrfField($key) {} };
+        $_GET['installed'] = $installed ? '1' : '0';
+        ob_start();
+        require $root.'/modules/module/setting/packages.php';
+        return ob_get_clean();
+    };
     require $root.'/administrator/packages.php';
+    verifyPackage(!isset(LanaiPackages::catalog()['service']), 'Public catalog excludes Service Manager');
+    verifyPackage(!lanai_package_enabled('service'), 'Fresh installations have no Service Manager navigation');
+    $fresh = $renderPackages();
+    verifyPackage(str_contains($fresh, 'Install or update ZIP') && !str_contains($fresh, 'Manage installed packages')
+        && !str_contains($fresh, '<section'), 'Fresh upload page has no package listings');
     $files=[];
     foreach (LanaiPackages::catalog() as $id=>$meta) {
         $files[$id]=$directory.'/'.str_replace(' ','-',$meta['name']).'-'.$meta['version'].'.zip';
@@ -35,18 +48,24 @@ try {
     file_put_contents($root.'/changed.zip',file_get_contents($files['shop']).'x');
     expectPackageFailure(fn()=>LanaiPackages::change('install','',$root.'/changed.zip'));
     expectPackageFailure(fn()=>LanaiPackages::change('install','',$files['ebay']));
-    foreach (['shop','seo','ebay','service'] as $id) {
+    foreach (['shop','seo','ebay'] as $id) {
         LanaiPackages::change('install','',$files[$id]);
         verifyPackage(lanai_package_enabled($id),"Install $id");
         if ($id==='shop') verifyPackage(!lanai_package_enabled('ebay'),'Shop runs independently');
     }
+    $upload = $renderPackages();
+    $installed = $renderPackages(true);
+    foreach (LanaiPackages::catalog() as $meta) {
+        verifyPackage(!str_contains($upload, $meta['name']) && str_contains($installed, $meta['name'])
+            && !str_contains($installed, $meta['setup']), 'Only show installed controls in the separate view for '.$meta['id']);
+    }
     expectPackageFailure(fn()=>LanaiPackages::change('disable','shop'));
-    foreach (['ebay','shop','seo','service'] as $id) {
+    foreach (['ebay','shop','seo'] as $id) {
         LanaiPackages::change('disable',$id);
         verifyPackage(!lanai_package_enabled($id) && LanaiPackages::version($id)!==null,"Disable and retain $id");
     }
     expectPackageFailure(fn()=>LanaiPackages::change('enable','ebay'));
-    foreach (['shop','ebay','seo','service'] as $id) {
+    foreach (['shop','ebay','seo'] as $id) {
         LanaiPackages::change('enable',$id);
         verifyPackage(lanai_package_enabled($id),"Re-enable $id");
     }

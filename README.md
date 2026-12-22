@@ -19,7 +19,7 @@ For the separate MySQL or MariaDB metadata regression, set `LANAI_TEST_DB`, `LAN
 
 ### One-time update
 
-Back up your site and database. Apply older Shop or Service Manager setup overlays first if you plan to use them, since those archives include an earlier package helper. Extract LanaiCMS-3.4b-Module-Discovery.zip into the site root, usually public_html, preserving paths. Merge any local edits to the core files before replacing them. This update includes setconfig.inc.php, the CMS bootstrap. Your personal config.inc.php is excluded. No database migration, cron job or reinstallation of existing modules is required.
+Back up your site and database. Apply older Shop setup overlays first if you plan to use them, since those archives include an earlier package helper. Extract LanaiCMS-3.4b-Module-Discovery.zip into the site root, usually public_html, preserving paths. Merge any local edits to the core files before replacing them. This update includes setconfig.inc.php, the CMS bootstrap. Your personal config.inc.php is excluded. No database migration, cron job or reinstallation of existing modules is required.
 
 ### Add a module
 
@@ -28,7 +28,7 @@ Back up your site and database. Apply older Shop or Service Manager setup overla
 3. Choose Install module to register and enable a conventional module. A legacy module with setting/install.php offers Start installer instead. Follow its setup instructions. A legacy installer is responsible for registering itself. Its setup access lasts 30 minutes for the current administrator.
 4. Open settings to finish any module-specific setup. Public modules can be linked from the menu using module.php?modname=example. Inspect the module's permissions and publication settings before adding a public link.
 
-Built-in modules are excluded from discovery. Shop and Service Manager retain their existing setup screens. SEO Manager and the nested eBay Connector retain their package controls. Manage packages still verifies matching release ZIPs. A copied folder has no ZIP checksum verification. Placing PHP files on a web server is a trust decision even before registration. Discovery is not a sandbox.
+Built-in modules are excluded from discovery. Shop retains its existing setup screen. SEO Manager and the nested eBay Connector retain their package controls. Manage packages still verifies matching release ZIPs. A copied folder has no ZIP checksum verification. Placing PHP files on a web server is a trust decision even before registration. Discovery is not a sandbox.
 
 ### Optional demo
 

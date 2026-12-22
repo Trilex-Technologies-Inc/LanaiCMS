@@ -49,8 +49,6 @@
           {if !empty($packages.seo)}<li><a class="settings-nav-link" data-module="seo" href="setting.php?modname=seo"><i class="bi bi-search"></i><span>SEO Manager</span></a></li>{/if}
           {if !empty($packages.service)}
           <li><a class="settings-nav-link" data-module="service" href="setting.php?modname=service"><i class="bi bi-tools"></i><span>Service Manager</span></a></li>
-          {else}
-          <li><a class="settings-nav-link" href="setting.php?modname=module&amp;mf=packages"><i class="bi bi-tools"></i><span>Service Manager</span><small class="text-muted ms-auto">Setup</small></a></li>
           {/if}
           <li><a class="settings-nav-link" data-module="privacy" href="setting.php?modname=privacy"><i class="bi bi-shield-check"></i><span>{$adminLabels['Privacy &amp; Compliance']}</span></a></li>
           <li><a class="settings-nav-link" data-module="config" href="setting.php?modname=config"><i class="bi bi-sliders"></i><span>{$adminLabels['Configuration']}</span></a></li>

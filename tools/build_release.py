@@ -26,7 +26,7 @@ def archive(name, files):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 # A checkout of the public repository contains only core and the release catalog.
-sources = [root/'modules'/name for name in ('seo','shop','service')]
+sources = [root/'modules'/name for name in ('seo','shop')]
 full_release = any(path.exists() for path in sources)
 if full_release and not all(path.is_dir() for path in sources):
     raise SystemExit('Use a clean core checkout or restore all optional package sources.')
@@ -59,9 +59,6 @@ package('ebay','Lanai Shop eBay Connector','2.4.0','modules/shop/extensions/ebay
         ['ebay-deletion.php','modules/shop/extensions/ebay/navigation.tpl','assets/js/shop-ebay.js','images/shop/index.php'],
         'Requires Shop 8.6.0. Open Shop → eBay notifications to generate the Production endpoint and verify delivery.',
         'setting.php?modname=shop&view=ebay',{'shop':'8.6.0'})
-package('service','Lanai Service Manager','1.0.0','modules/service','module.php',['assets/service.css'],
-        'Open Service Manager and click Install. Review the notification address before enabling public inquiries.',
-        'setting.php?modname=service',{})
 if full_release:
     (root/'administrator/packages.json').write_bytes(encode(catalog))
 discovery = {'include/lanai/metadata.php','include/lanai/routes.php','include/lanai/discovery.php','administrator/discovered.php','modules/module/setting/index.php',
@@ -75,7 +72,7 @@ core = {'config.inc.php':b''}
 for f in sorted(tracked|extras):
     p = root/f
     if not p.is_file() or p.is_symlink() or f in optional: continue
-    if f == '.gitignore': continue
+    if f in ('.gitignore','assets/service.css'): continue
     if f.startswith(('tools/','modules/service/','modules/shop/','modules/seo/','images/shop/','assets/vendor/web-vitals/','.github/')): continue
     if 'tests' in Path(f).parts or p.suffix.lower() in ('.db','.log','.zip','.bak','.ini'): continue
     if f in ['config.inc.php','info.php','install.txt']: continue
@@ -104,8 +101,6 @@ for data in payloads.values(): upgrade.update(data)
 archive('Existing-3.4b-Shop-4.2-to-modular',upgrade)
 # File-copy upgrades can encounter installations without the modular runtime.
 runtime = 'include/lanai/packages.php'
-archive('Lanai-Service-Manager-1.0.0-Setup',{**payloads['service'],**{f:core[f] for f in
-        [runtime,'administrator/packages.json','administrator/templates/layout.tpl']}})
 archive('Lanai-Shared-Inventory-2.4-Update',{**payloads['shop'],**payloads['ebay'],'administrator/packages.json':core['administrator/packages.json']})
 archive('Lanai-Shop-5-runtime-fix',{runtime:core[runtime]})
 archive('Lanai-Shop-8.4-to-8.6.0',{**payloads['shop'],runtime:core[runtime],

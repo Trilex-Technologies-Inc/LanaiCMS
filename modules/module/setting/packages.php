@@ -30,11 +30,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '')==='POST') {
     }
 }
 ?>
-<h2>Optional packages</h2>
+<?php $installedView = ($_GET['installed'] ?? '') === '1'; ?>
+<h2><?= $installedView ? 'Installed packages' : 'Upload package' ?></h2>
 <p><a href="setting.php?modname=module">Discover modules copied into the modules folder</a></p>
 <?php if ($message): ?><p class="alert alert-success"><?= $escape($message) ?></p><?php endif ?>
 <?php if ($error): ?><p class="alert alert-danger"><?= $escape($error) ?></p><?php endif ?>
-<p>Back up files and the database before updating. Upload the original ZIP matching the release below. Installing replaces package files. Disabling retains stored data.</p>
+<?php if (!$installedView): ?>
+<p>Back up your files and database before updating. Upload the original ZIP for this LanaiCMS release.</p>
 <?php if (class_exists('ZipArchive')): ?>
 <form method="post" action="setting.php?modname=module&amp;mf=packages" enctype="multipart/form-data" class="mb-4">
 <?php $sys_lanai->renderCsrfField('packages') ?>
@@ -42,22 +44,25 @@ if (($_SERVER['REQUEST_METHOD'] ?? '')==='POST') {
 <button class="btn btn-primary" name="action" value="install">Install or update ZIP</button>
 </form>
 <?php else: ?><p class="alert alert-warning">Enable PHP ZIP to install packages from this screen.</p><?php endif ?>
+<?php if (array_filter(lanai_package_ids(), [LanaiPackages::class, 'version'])): ?>
+<p><a href="setting.php?modname=module&amp;mf=packages&amp;installed=1">Manage installed packages</a></p>
+<?php endif ?>
+<?php else: ?>
+<p><a href="setting.php?modname=module&amp;mf=packages">Upload package</a></p>
 <?php foreach (LanaiPackages::catalog() as $id=>$package):
     $version = LanaiPackages::version($id);
+    if ($version === null) continue;
     $on = lanai_package_enabled($id);
 ?>
 <section class="card p-3 mb-3">
 <h3 class="h5"><?= $escape($package['name']) ?></h3>
-<p><?= $version ? $escape($version).' · '.($on?'Enabled':'Disabled') : 'Not installed' ?> · Available <?= $escape($package['version']) ?><?= $version && version_compare($version,$package['version'],'<')?' · Update available':'' ?></p>
-<p><?= $escape($package['setup']) ?></p>
-<?php if ($version): ?>
+<p><?= $escape($version) ?> · <?= $on?'Enabled':'Disabled' ?></p>
 <form method="post" action="setting.php?modname=module&amp;mf=packages">
 <?php $sys_lanai->renderCsrfField('packages') ?>
 <input type="hidden" name="id" value="<?= $id ?>">
 <?php if ($on): ?><a class="btn btn-outline-primary" href="<?= $escape($package['settings']) ?>">Open settings</a><?php endif ?>
 <button class="btn btn-outline-secondary" name="action" value="<?= $on?'disable':'enable' ?>"><?= $on?'Disable':'Enable' ?></button>
 </form>
-<?php endif ?>
 </section>
-<?php endforeach ?>
+<?php endforeach; endif ?>
 <a href="setting.php?modname=module">Back to Modules</a>

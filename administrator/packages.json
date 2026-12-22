@@ -156,30 +156,5 @@
       "modules/shop/extensions/ebay/connector.php"
     ],
     "sha256": "1e4109b4a82026e22192e4af411664ca58cda1e3d28739254baf2ab706360721"
-  },
-  "service": {
-    "id": "service",
-    "name": "Lanai Service Manager",
-    "version": "1.0.0",
-    "core": "3.4b",
-    "requires": {},
-    "setup": "Open Service Manager and click Install. Review the notification address before enabling public inquiries.",
-    "settings": "setting.php?modname=service",
-    "files": [
-      "assets/service.css",
-      "modules/service/fields.php",
-      "modules/service/index.php",
-      "modules/service/language/lang-english.php",
-      "modules/service/language/lang-french.php",
-      "modules/service/language/lang-german.php",
-      "modules/service/language/lang-japanese.php",
-      "modules/service/language/lang-portuguese_brazil.php",
-      "modules/service/language/lang-spanish.php",
-      "modules/service/language/lang-thai.php",
-      "modules/service/setting/index.php",
-      "modules/service/lanai.json",
-      "modules/service/module.php"
-    ],
-    "sha256": "e42f85bdaf5625ac406208090150d0f2b46ae3ddc7d6b4c4e2a9bffc39b169ef"
   }
 }

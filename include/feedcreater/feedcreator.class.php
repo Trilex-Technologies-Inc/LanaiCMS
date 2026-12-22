@@ -452,6 +452,7 @@ class UniversalFeedCreator extends FeedCreator {
  * @since 1.4
  */
 class FeedCreator extends HtmlDescribable {
+	var $_timeout = 3600;
 
 	/**
 	 * Mandatory attributes of a feed.
@@ -527,7 +528,7 @@ class FeedCreator extends HtmlDescribable {
 	 * @param int        length the maximum length the string should be truncated to
 	 * @return string    the truncated string
 	 */
-	function iTrunc($string, $length) {
+	static function iTrunc($string, $length) {
 		if (strlen($string)<=$length) {
 			return $string;
 		}

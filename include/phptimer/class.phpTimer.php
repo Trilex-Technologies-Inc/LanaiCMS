@@ -20,6 +20,10 @@
 
 if(!defined('_PHP_TIMER_INCLUDED')) define('_PHP_TIMER_INCLUDED',1);
 class phpTimer {
+    public $_version;
+    public $_enabled;
+    public $_timing_start_times = array();
+    public $_timing_stop_times = array();
 
 function __construct () 
 {	$this->_version = '0.1';

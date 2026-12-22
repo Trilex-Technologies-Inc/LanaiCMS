@@ -262,7 +262,7 @@ if( !function_exists("imagetypes") || !function_exists('imagecreatefromstring') 
 //
 // Setup PHP error handler
 //
-function _phpErrorHandler($errno,$errmsg,$filename, $linenum, $vars) {
+function _phpErrorHandler($errno,$errmsg,$filename, $linenum, $vars = null) {
     // Respect current error level
     if( $errno & error_reporting() ) {
 	JpGraphError::RaiseL(25003,basename($filename),$linenum,$errmsg); 
@@ -473,15 +473,18 @@ class DateLocale {
 	}
  
 	$this->iLocale = $aLocale;
-	for ( $i = 0, $ofs = 0 - strftime('%w'); $i < 7; $i++, $ofs++ ){
-	    $day = strftime('%a', strtotime("$ofs day"));
+	// Read the active LC_TIME names without PHP's deprecated strftime().
+	$localeNames = function_exists('nl_langinfo');
+	for ( $i = 0; $i < 7; $i++ ){
+	    $day = $localeNames ? nl_langinfo(constant('ABDAY_'.($i+1))) : date('D', strtotime("2001-01-07 +$i days"));
 	    $day[0] = strtoupper($day[0]);
 	    $this->iDayAbb[$aLocale][]= $day[0];
 	    $this->iShortDay[$aLocale][]= $day;
 	}
 
 	for($i=1; $i<=12; ++$i) {
-	    list($short ,$full) = explode('|', strftime("%b|%B",strtotime("2001-$i-01")));
+	    $short = $localeNames ? nl_langinfo(constant('ABMON_'.$i)) : date('M', strtotime("2001-$i-01"));
+	    $full = $localeNames ? nl_langinfo(constant('MON_'.$i)) : date('F', strtotime("2001-$i-01"));
 	    $this->iShortMonth[$aLocale][] = ucfirst($short);
 	    $this->iMonthName [$aLocale][] = ucfirst($full);
 	}
@@ -565,6 +568,7 @@ class Footer {
 // Description: Main class to handle graphs
 //===================================================
 class Graph {
+    public $legend, $ytick_factor;
     public $cache=null;		// Cache object (singleton)
     public $img=null;			// Img object (singleton)
     public $plots=array();	// Array of all plot object in the graph (for Y 1 axis)
@@ -586,9 +590,9 @@ class Graph {
     public $title,$subtitle,$subsubtitle; 	// Title and subtitle(s) text object
     public $axtype="linlin";	// Type of axis
     public $xtick_factor;	// Factot to determine the maximum number of ticks depending on the plot with
-    public $texts=null, $y2texts=null;		// Text object to ge shown in the graph
-    public $lines=null, $y2lines=null;
-    public $bands=null, $y2bands=null;
+    public $texts=array(), $y2texts=array();		// Text object to ge shown in the graph
+    public $lines=array(), $y2lines=array();
+    public $bands=array(), $y2bands=array();
     public $text_scale_off=0, $text_scale_abscenteroff=-1;	// Text scale in fractions and for centering bars
     public $background_image="",$background_image_type=-1,$background_image_format="png";
     public $background_image_bright=0,$background_image_contr=0,$background_image_sat=0;
@@ -2799,7 +2803,7 @@ class Graph {
 
     // Get Y min and max values for added lines
     function GetLinesYMinMax( $aLines ) {
-	$n = count($aLines);
+	$n = count($aLines ?? array());
 	if( $n == 0 ) return false;
 	$min = $aLines[0]->scaleposition ;
 	$max = $min ;
@@ -2817,7 +2821,7 @@ class Graph {
 
     // Get X min and max values for added lines
     function GetLinesXMinMax( $aLines ) {
-	$n = count($aLines);
+	$n = count($aLines ?? array());
 	if( $n == 0 ) return false ;
 	$min = $aLines[0]->scaleposition ;
 	$max = $min ;
@@ -4267,7 +4271,7 @@ class LinearTicks extends Ticks {
     public $minor_step=1, $major_step=2;
     public $xlabel_offset=0,$xtick_offset=0;
     public $maj_ticks_pos = array(), $maj_ticklabels_pos = array(), 
-	$ticks_pos = array(), $maj_ticks_label = array();
+	$ticks_pos = array(), $maj_ticks_label = array(), $ticks_label = array();
     private $label_offset=0; // What offset should the displayed label have
     // i.e should we display 0,1,2 or 1,2,3,4 or 2,3,4 etc
     private $text_label_start=0;
@@ -4471,7 +4475,7 @@ class LinearTicks extends Ticks {
 	    if( $t > 0 )
 		$precision = 0;
 	    else
-		$precision = -floor($t);
+		$precision = (int) -floor($t);
 	}
 	else
 	    $precision = $this->precision;
@@ -6119,7 +6123,7 @@ class Image {
     }
 	
 
-    function _StrokeBuiltinFont($x,$y,$txt,$dir=0,$paragraph_align="left",&$aBoundingBox,$aDebug=false) {
+    function _StrokeBuiltinFont($x,$y,$txt,$dir=0,$paragraph_align="left",&$aBoundingBox=null,$aDebug=false) {
 
 	if( is_numeric($dir) && $dir!=90 && $dir!=0) 
 	    JpGraphError::RaiseL(25091);//(" Internal font does not support drawing text at arbitrary angle. Use TTF fonts instead.");
@@ -6170,7 +6174,7 @@ class Image {
 	    } 
 	    else {
 		//Put the text
-		imagestring($this->img,$this->font_family,$x,$y-$h+1,$txt,$this->current_color);
+		imagestring($this->img,$this->font_family,(int)$x,(int)($y-$h+1),$txt,$this->current_color);
 	    }
             if( $aDebug ) {
 		// Draw the bounding rectangle and the bounding box
@@ -6271,7 +6275,7 @@ class Image {
 	return $box[2]-$box[0]+1;	
     }
 
-    function _StrokeTTF($x,$y,$txt,$dir=0,$paragraph_align="left",&$aBoundingBox,$debug=false) {
+    function _StrokeTTF($x,$y,$txt,$dir=0,$paragraph_align="left",&$aBoundingBox=null,$debug=false) {
 
 	// Setupo default inter line margin for paragraphs to
 	// 25% of the font height.
@@ -6792,7 +6796,7 @@ class Image {
 	}
 	for($i=0; $i < $n; ++$i) 
 	    $pts[$i] = round($pts[$i]);
-	imagefilledpolygon($this->img,$pts,count($pts)/2,$this->current_color);
+	imagefilledpolygon($this->img,$pts,$this->current_color);
     }
 	
     function Rectangle($xl,$yu,$xr,$yl) {
@@ -7065,7 +7069,7 @@ class RotImage extends Image {
     private $m=array();
 	
     function __construct($aWidth,$aHeight,$a=0,$aFormat=DEFAULT_GFORMAT) {
-	$this->Image($aWidth,$aHeight,$aFormat);
+	parent::__construct($aWidth,$aHeight,$aFormat);
 	$this->dx=$this->left_margin+$this->plotwidth/2;
 	$this->dy=$this->top_margin+$this->plotheight/2;
 	$this->SetAngle($a);	
@@ -7180,7 +7184,7 @@ class RotImage extends Image {
 
     function Rectangle($x1,$y1,$x2,$y2) {
 	// Rectangle uses Line() so it will be rotated through that call
-	parent::__construct($x1,$y1,$x2,$y2);
+	parent::Rectangle($x1,$y1,$x2,$y2);
     }
 	
     function FilledRectangle($x1,$y1,$x2,$y2) {
@@ -8033,7 +8037,7 @@ class Plot {
     }
 
     // Framework function the chance for each plot class to set a legend
-    function __construct($aGraph) {
+    function Legend($aGraph) {
 	if( $this->legend != "" )
 	    $aGraph->legend->Add($this->legend,$this->color,"",0,$this->legendcsimtarget,$this->legendcsimalt);    
     }

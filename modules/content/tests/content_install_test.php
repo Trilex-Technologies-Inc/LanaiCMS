@@ -49,10 +49,13 @@ contentCheck(lanai_effective_site_url('https://dev.trilex.net/custom', $server, 
 foreach (array('_SETUP_COPY_CODE','_SETUP_BACK','_SETUP_VERIFY_CONFIG') as $constant) define($constant, 'Test');
 $_SESSION = array_fill_keys(array('dbname','dbhost','dbuser','dbpw','tablepre','cfg_title','cfg_email','cfg_theme','cfg_sendmail','smtp_host','smtp_port','cfg_lang'), 'test');
 $_SESSION['cfg_offsettime'] = 0; $_SESSION['cfg_url'] = 'https://dev.trilex.net/lanaicms/'; $_SESSION['cfg_dir'] = 'C:\\test\\Lanai CMS'; $_REQUEST['step'] = 4;
+$_SESSION['cfg_title'] = 'Lanai "Demo" & </textarea>';
+$_SESSION['dbpw'] = "a'\\b\$value";
 ob_start(); include 'install/step_4.php'; $installHtml = ob_get_clean();
 preg_match('/<textarea[^>]*>(.*?)<\/textarea>/s', $installHtml, $match);
 $generated = html_entity_decode($match[1], ENT_QUOTES, 'UTF-8');
-$readConfig = function ($code) { ob_start(); eval('?>' . $code); ob_end_clean(); return array($cfg_dir, $cfg_url, $cfg_datadir); };
+$readConfig = function ($code) { ob_start(); eval('?>' . $code); ob_end_clean(); return array($cfg_dir, $cfg_url, $cfg_datadir, $cfg_title, $dbpw); };
 $values = $readConfig($generated);
+contentCheck($values[3] === $_SESSION['cfg_title'] && $values[4] === $_SESSION['dbpw'], 'Installer preserves literal titles and database strings');
 contentCheck($values[0] === $_SESSION['cfg_dir'] && $values[1] === 'https://dev.trilex.net/lanaicms' && str_ends_with($values[2], 'datacenter'), 'Generated configuration preserves filesystem backslashes, spaces, and subfolder URL');
 echo "Content, comment, and installer checks passed.\n";

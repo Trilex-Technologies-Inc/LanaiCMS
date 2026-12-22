@@ -31,6 +31,22 @@ $contentLabel = static function($en,$th) { return lanai_translate($en, null, $th
 <textarea id="content-body2" name="conBody2" class="tinymce form-control mb-3" rows="6"><?= $contentEscape($contentValues['conBody2']) ?></textarea>
 <p id="content-editor-status" role="status" aria-live="polite" data-fallback="<?= $contentEscape(lanai_translate('The visual editor could not load. You can still edit the HTML and use the insert controls above.')) ?>"></p>
 <div class="d-flex flex-wrap gap-3 mt-3">
+<?php if (!empty($isFullAdmin) && property_exists($obMeta, 'mtaSeo')):
+    require_once dirname(__DIR__, 2).'/seo/module.php';
+    $seoGlobal = false;
+    $seoValues = LanaiSeo::decode($contentValues['conSeo'] ?? null);
+    $seoValues['slug'] = $cfg['slugs'][$contentValues['conId'] ?? 0] ?? '';
+    if (isset($contentError) && is_array($_POST['seo'] ?? null)) {
+        $seoValues = array_filter($_POST['seo'], 'is_string') + ['index'=>false, 'sitemap'=>false];
+    }
+?>
+<details class="card w-100 p-3 my-3" <?= isset($contentError) ? 'open' : '' ?>>
+<summary class="fw-semibold">SEO</summary>
+<p class="text-muted mt-2">Leave fields blank to use the page title, a content excerpt and the automatic URL.</p>
+<?php include dirname(__DIR__, 2).'/seo/fields.php'; ?>
+<?php include dirname(__DIR__, 2).'/seo/assistant.php'; ?>
+</details>
+<?php endif; ?>
 <button class="btn btn-primary" type="submit"><?= $contentEscape($contentLabel('Save content','บันทึกเนื้อหา')) ?></button>
 <?php if ($contentAction==='edit'): ?><a class="btn btn-outline-primary" href="module.php?modname=content&amp;cid=<?= (int)$contentValues['conId'] ?>" target="_blank" rel="noopener"><?= $contentEscape($contentLabel('View page','ดูหน้า')) ?></a><?php endif; ?>
 <a class="btn btn-outline-secondary" href="setting.php?modname=content"><?= $contentEscape($contentLabel('Back to content','กลับไปยังเนื้อหา')) ?></a>

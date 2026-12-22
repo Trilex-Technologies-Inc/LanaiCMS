@@ -1,9 +1,12 @@
 <?php
 
+// Keep bootstrap HTML out of the XML response.
+ob_start();
 include_once("include/feedcreater/feedcreator.class.php");
 include_once("include/lanai/class.navigator.php");
 $loadlang="no";
 include_once("setconfig.inc.php");
+ob_end_clean();
 include_once('modules/sitemap/module.php');
 
 $rss = new UniversalFeedCreator();

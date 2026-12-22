@@ -34,7 +34,6 @@ if ($allowComments) {
     $comments = new Comment();
 }
 ?>
-<?=$sys_lanai->setPageTitle($rs->fields['conTitle']);?>
 
 <?php if ($contentPreview) { ?>
 <div class="alert alert-warning text-center mb-0 rounded-0" role="status" style="margin-top:4.5rem">Preview: this page is not published and cannot be seen by the public.</div>

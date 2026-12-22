@@ -1020,10 +1020,8 @@ class ADODB_mysqli extends ADOConnection {
 				   AND table_name='$table'";
 
 		$schemaArray = $this->getAssoc($SQL);
-		if (is_array($schemaArray)) {
-			$schemaArray = array_change_key_case($schemaArray,CASE_LOWER);
-			$rs = $this->Execute(sprintf($this->metaColumnsSQL,$table));
-		}
+		$schemaArray = is_array($schemaArray) ? array_change_key_case($schemaArray, CASE_LOWER) : array();
+		$rs = $this->Execute(sprintf($this->metaColumnsSQL,$table));
 
 		if (isset($savem)) $this->SetFetchMode($savem);
 		$ADODB_FETCH_MODE = $save;
@@ -1039,7 +1037,8 @@ class ADODB_mysqli extends ADOConnection {
 			* Type from information_schema returns
 			* the same format in V8 mysql as V5
 			*/
-			$type = $schemaArray[strtolower($fld->name)];
+			// Temporary tables may only expose their column types through SHOW COLUMNS.
+			$type = $schemaArray[strtolower($fld->name)] ?? $rs->fields[1];
 
 			// split type into type(length):
 			$fld->scale = null;

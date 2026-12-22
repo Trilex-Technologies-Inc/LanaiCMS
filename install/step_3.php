@@ -1,4 +1,9 @@
 <?php
+    unset($_SESSION['lanai_database_ready'], $_SESSION['lanai_config_verified']);
+    if (!preg_match('/^[A-Za-z0-9_]*$/D', $_REQUEST['tablepre'] ?? '')) {
+        echo 'Use letters, numbers or underscores for the table prefix.';
+        return;
+    }
     $_SESSION['cfg_title']=$_REQUEST['cfg_title'];
     $_SESSION['cfg_url']=$_REQUEST['cfg_url'];
     $_SESSION['cfg_dir']=$_REQUEST['cfg_dir'];
@@ -32,12 +37,13 @@
     $db->query($charset);*/
 
     function dbexecute($title,$sql) {
-        global $db;
+        global $db, $setupFailed;
         $rs=$db->execute($sql);
         //$db->debug=true;
         if ($rs) {
             ?><?=$title."&nbsp;&nbsp;["; ?><span style="color:green;"><?=_SETUP_OK; ?></span>]<?php
         } else {
+            $setupFailed = true;
             ?><?=$title."&nbsp;&nbsp;["; ?><span style="color:red;"><?=_SETUP_FAILD; ?></span>]<?php
         }
     }
@@ -45,7 +51,7 @@
     if ($db->NConnect($_SESSION['dbhost'],$_SESSION['dbuser'], $_SESSION['dbpw'], $_SESSION['dbname'])) {
         $coreTables = array(
             'user', 'user_mfa', 'privacy_settings', 'privacy_request', 'privacy_audit', 'privacy_consent', 'privilege', 'role', 'capability', 'role_capability',
-            'module', 'block', 'menu', 'contact', 'content',
+            'module', 'block', 'menu', 'contact', 'content', 'seo_routes',
             'country', 'poll', 'poll_option',
             'poll_stat', 'tag', 'item_tag', 'meta', 'read', 'comment',
             'banner', 'ctype', 'cfield', 'citem', 'analytics_event',
@@ -72,6 +78,11 @@
         $reuseExistingTables = $_SESSION['table_action'] === 'reuse' && count($existingCoreTables) > 0;
 
         if ($reuseExistingTables) {
+            if (count($existingCoreTables) !== count($coreTables)) {
+                echo 'Incomplete table set. Check the prefix or follow the README upgrade instructions.';
+                return;
+            }
+            $_SESSION['lanai_database_ready'] = true;
 ?>
 <div class="alert alert-info"><?=_SETUP_USING_EXISTING_TABLES; ?></div>
 <form method="POST" action="<?=$_SERVER['PHP_SELF']; ?>" class="d-flex justify-content-between">
@@ -252,6 +263,7 @@ foreach (LanaiPrivacyData::schemas($_SESSION['tablepre']) as $privacyTable=>$pri
             `conId` int(10) unsigned NOT NULL auto_increment,
             `userId` int(11) NOT NULL,
             `conTitle` varchar(200) default NULL,
+            `conSeo` text NULL,
             `conBody1` text,
             `conBody2` text NOT NULL,
             `conCategory` char(1) NOT NULL default 'c',
@@ -262,6 +274,8 @@ foreach (LanaiPrivacyData::schemas($_SESSION['tablepre']) as $privacyTable=>$pri
             PRIMARY KEY  (`conId`)
           )";
     dbexecute("Create Table Content",$sql);
+    require_once __DIR__.'/../modules/seo/routes.php';
+    dbexecute('Create SEO routes', LanaiRoutes::schema($_SESSION['tablepre']));
 
 ?>
     <li>
@@ -327,6 +341,8 @@ foreach (LanaiPrivacyData::schemas($_SESSION['tablepre']) as $privacyTable=>$pri
 <?php
 $sql = "CREATE TABLE IF NOT EXISTS ".$_SESSION['tablepre']."meta (
     mtaId INT(10) UNSIGNED NOT NULL DEFAULT '1',
+    mtaSeo TEXT NULL,
+    mtaSeoHistory TEXT NULL,
     mtaSiteName VARCHAR(150) DEFAULT NULL,
     mtaShowSiteName TINYINT(1) NOT NULL DEFAULT 1,
     mtaKeywords VARCHAR(255) DEFAULT NULL,
@@ -539,9 +555,9 @@ dbexecute("Insert Banner 3", $sql3);
             VALUES (1, 'Lanai', 'Core',
                 ' ', ' ',
                 ' ', ' ', 'TH', ' ', ' ', ' ',
-                ' ', '".$_SESSION['cfg_email']."',
+                ' ', ".$db->qstr($_SESSION['cfg_email']).",
                 ' ',
-                '".$_SESSION['username']."', '".password_hash($_SESSION['password'], PASSWORD_BCRYPT)."',
+                ".$db->qstr($_SESSION['username']).", '".password_hash($_SESSION['password'], PASSWORD_BCRYPT)."',
                 'a', 1,
                 NOW(), 'y')";
     dbexecute("Update Adminstrator information",$sql);
@@ -960,7 +976,7 @@ dbexecute("Update Block Data",$sql);
    <li>
 <?php
     $sql="INSERT INTO  `".$_SESSION['tablepre']."menu` (`mnuId`, `mnuParentId`, `mnuTitle`, `mnuUrl`, `mnuTarget`, `conId`, `modId`, `mnuType`, `mnuActive`, `mnuOrder`)
-            VALUES  (1, 0, 'Home', '".$_SESSION['cfg_url']."', '', 0, 0, 'l', 'y', 1),
+            VALUES  (1, 0, 'Home', ".$db->qstr($_SESSION['cfg_url']).", '', 0, 0, 'l', 'y', 1),
 					(5, 0, 'Poll', NULL, NULL, 0, 14, 'm', 'y', 5),
 					(14, 0, 'Search', NULL, NULL, 0, 30, 'm', 'y', 9),
 					(4, 0, 'Contact', NULL, NULL, 0, 2, 'm', 'y', 12),	
@@ -972,10 +988,11 @@ dbexecute("Update Block Data",$sql);
  <li>
 <?php
 $sql = "INSERT INTO ".$_SESSION['tablepre']."meta
-(mtaId, mtaSiteName, mtaShowSiteName, mtaKeywords, mtaDescription, mtaAbstract, mtaAuthor, mtaDistribution, mtaCopyright, mtaLogo, mtaFavicon)
+(mtaId, mtaSeo, mtaSiteName, mtaShowSiteName, mtaKeywords, mtaDescription, mtaAbstract, mtaAuthor, mtaDistribution, mtaCopyright, mtaLogo, mtaFavicon)
 VALUES (
     1,
-    '".addslashes($_SESSION['cfg_title'])."',
+    '{\"routes\":true}',
+    ".$db->qstr($_SESSION['cfg_title']).",
     1,
     'lanaicms, opensharepoint, opensource, lanai, lanai-cms',
     'This is my site.',
@@ -987,13 +1004,17 @@ VALUES (
     NULL
 )";
     dbexecute("Update Meta Data",$sql);
+    if (!empty($setupFailed)) {
+        echo '</ul>Database setup failed. Review the failed steps before continuing.';
+        return;
+    }
+    $_SESSION['lanai_database_ready'] = true;
 ?>
 </ul>
 <TABLE  ALIGN="right" >
 <FORM METHOD="POST" ACTION="<?=$_SERVER['PHP_SELF']; ?>">
 <TR>
 	<TD ALIGN="RIGHT">
-		<INPUT TYPE="hidden" NAME="step" VALUE="<?=($_REQUEST['step']-1)?>">
 		<INPUT TYPE="button" class="btn btn-outline-secondary"  VALUE="< <?=_SETUP_BACK; ?>" onClick="javascript:history.back();">
 	</TD>
 	<TD>

@@ -1,100 +1,3 @@
-<!-- Bootstrap CSS -->
-<link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="assets/vendor/bootstrap-icons/font/bootstrap-icons.css">
-
-<!-- Font Awesome -->
-<link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
-
-<!-- Google Fonts -->
-<link href="assets/vendor/fonts/poppins.css" rel="stylesheet">
-
-<style type="text/css">
-  @import url("theme/{$cfgTheme}/style/dhtml-horiz.css");
-</style>
-
-<!--[if gte IE 5.5]>
-    <script language="JavaScript" src="theme/{$cfgTheme}/style/dhtml.js" type="text/JavaScript"></script>
-    <![endif]-->
-
-<style>
-  body {
-    font-family: 'Poppins', sans-serif;
-    background-color: #f8f9fa;
-  }
-  .article-hero {
-    background: linear-gradient(135deg, #343a40, #212529);
-    color: #fff;
-    padding: 6rem 0;
-    text-align: center;
-  }
-  .article-meta {
-    font-size: 0.9rem;
-    color: #ccc;
-  }
-  .article-content p {
-    font-size: 1.1rem;
-    line-height: 1.8;
-    margin-bottom: 1rem;
-  }
-  .sidebar {
-    background: #fff;
-    border-radius: 0.5rem;
-    padding: 1.5rem;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-  }
-  footer {
-    border-top: 1px solid #ddd;
-    padding: 2rem 0;
-    text-align: center;
-    color: #777;
-  }
-  .article-content img,
-  .article-content video,
-  .article-content iframe {
-    max-width: 100%;
-    height: auto;
-  }
-  .article-content {
-    overflow-wrap: anywhere;
-  }
-  .module-content-shell {
-    padding-top: 6rem;
-    padding-bottom: 3rem;
-  }
-  .article-content table {
-    display: block;
-    max-width: 100%;
-    overflow-x: auto;
-  }
-  @media (max-width: 575.98px) {
-    .article-hero {
-      padding: 5rem 0 2.5rem;
-    }
-    .article-hero .display-5 {
-      font-size: 1.75rem;
-    }
-    .article-meta {
-      line-height: 1.8;
-    }
-    main > .container.my-5 {
-      margin-top: 1.5rem !important;
-      margin-bottom: 1.5rem !important;
-    }
-    .module-content-shell {
-      padding-top: 5rem;
-      padding-bottom: 1.5rem;
-    }
-    .article-content {
-      padding: 1rem !important;
-    }
-    footer .float-end {
-      float: none !important;
-    }
-  }
-</style>
-
-
-
 <header data-bs-theme="dark">
   <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top shadow">
     <div class="container-fluid">
@@ -214,10 +117,10 @@
   <p class="float-end">
     <a href="#">Back to top</a>
   </p>
-  <p>&copy; 2017–{$smarty.now|date_format:"%Y"} powered by <a href="https://lanaicms.com/">LanaiCMS</a> </p>
+  <p>&copy; 2017–{$smarty.now|date_format:"Y"} powered by <a href="https://lanaicms.com/">LanaiCMS</a> </p>
 
 </footer>
 
-<script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-<script src="assets/vendor/sweetalert2/sweetalert2.all.min.js"></script>
-<script src="assets/js/lanai-bootstrap-icons.js"></script>
+<script defer src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script defer src="assets/vendor/sweetalert2/sweetalert2.all.min.js"></script>
+<script defer src="assets/js/lanai-bootstrap-icons.js"></script>

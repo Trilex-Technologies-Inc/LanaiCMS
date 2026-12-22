@@ -9,6 +9,75 @@ Lanai Content Management System
 - `short_open_tag` is not required and should remain disabled.
 - Media and Explorer uploads require `fileinfo`; Explorer ZIP downloads require `zip`.
 
+### PHP 8.3 checks
+
+Run `bash tests/check-php83.sh` with PHP 8.3 CLI. Set `PHP_BIN` to select an alternate PHP executable. The script checks PHP syntax and runs the database-independent suites with full error reporting and short tags disabled. Tests also require PDO SQLite, DOM, SimpleXML, fileinfo and ZIP.
+
+For the separate MySQL or MariaDB metadata regression, set `LANAI_TEST_DB`, `LANAI_TEST_USER` and, if needed, `LANAI_TEST_PASSWORD` for a local test database. Run `php tests/mysqli_metadata.php`. The database user must be able to create temporary tables.
+
+## SEO Manager
+
+Full administrators can open **Site → SEO Manager** at `setting.php?modname=seo`. New installs include SEO storage. On 3.3b, run the CLI upgrade below or back up the database and save this form once using a database account with CREATE and ALTER permissions. This creates the prefixed `seo_routes` table and adds nullable `conSeo`, `mtaSeo` and `mtaSeoHistory` columns to the prefixed content and meta tables. Existing pages work before this upgrade.
+
+Set a homepage title, default description and homepage canonical URL. Open **Content → Edit → SEO** for individual page overrides. Blank fields use the page title, a plain-text excerpt and the configured site URL. The site-wide indexing switch overrides individual page preferences. Use noindex to discourage indexing and keep the page crawlable so crawlers can read the directive.
+
+### Performance and Core Web Vitals
+
+Open **SEO Manager → Core Web Vitals** and choose the homepage or a published Content page. **Open live check** opens an administrator-only overlay for that visit using the bundled [web-vitals 5.1.0 library](https://github.com/GoogleChrome/web-vitals/tree/v5.1.0). Use a current Chromium browser, wait for content to appear, then click or type on the page. Interaction to Next Paint needs an interaction. Unsupported or unobserved metrics may stay pending. The overlay sends no measurements to LanaiCMS or Google. Normal visitors do not load the measurement scripts.
+
+For optional real-user results, enable the [Chrome UX Report API](https://developer.chrome.com/docs/crux/api), set `LANAI_CRUX_API_KEY` in the PHP service environment and enable PHP cURL. This separate API key is independent of Search Console OAuth. An administrator can request a public page or the entire origin, including other installations on the same host. Reports show 75th-percentile values over the returned 28-day window. Low-traffic pages may have no data. The [Core Web Vitals thresholds](https://web.dev/articles/defining-core-web-vitals-thresholds) apply to real visits. A single local visit is only a diagnostic.
+
+- Deploy `assets/.htaccess` along with the static files. Apache can gzip CSS, JavaScript and SVG using mod_filter and mod_deflate. With mod_headers, static assets under `assets/` cache for one hour and fonts for seven days. Other servers need equivalent settings. Keep session-dependent HTML private. The Bootstrap theme uses external page styles, local WOFF2 fonts with TrueType fallback, and prioritizes the first carousel image.
+- On Bootstrap sites with custom public modules using the legacy calendar, set `$cfg_public_calendar = true;` in `config.inc.php`. The admin calendar remains available.
+- GD can generate 640px and 1280px variants for new JPEG and PNG media uploads when the source is wider and the result is smaller. Original files remain available. New editor insertions and Bootstrap carousel slides can use these variants. Existing article markup and external images are unchanged.
+- Run `php modules/seo/tests/vitals_test.php` with GD enabled to check image variants and metric classifications.
+
+### Google Search Console (optional)
+
+Open **Site → SEO Manager → Search Console** as a full administrator. The local SEO tools continue to work without Google credentials. This integration uses PHP cURL and a configured HTTPS base URL. No database migration is needed.
+
+1. Enable the [Google Search Console API](https://console.cloud.google.com/apis/library/searchconsole.googleapis.com) in a Google Cloud project. Configure the OAuth audience and consent screen. Add your Google account as a test user if the app is in testing.
+2. Create a Web application OAuth client using [Google’s server-side OAuth guide](https://developers.google.com/identity/protocols/oauth2/web-server). Register the exact redirect URI displayed in SEO Manager, including the installation subdirectory and query string. For example, `https://example.org/cms/setting.php?modname=seo&mf=console`. Use the same HTTPS origin for the administrator session.
+3. Set `LANAI_GSC_CLIENT_ID` and `LANAI_GSC_CLIENT_SECRET` in the environment available to the PHP web process. Keep these values outside the repository and web root. Reload the PHP service if required by your host.
+4. Connect a Google account with access to a verified domain or URL-prefix property covering the installation. Select the property if several match. **Refresh properties** reloads access after a verification or permission change.
+
+The default scope is `webmasters.readonly`. Checking **Allow sitemap submission** requests `webmasters` access. Submission only occurs when you explicitly press **Submit LanaiCMS sitemap** on the Sitemaps tab. This sends the installation’s `seo-sitemap.php` URL. See [Google’s sitemap submission reference](https://developers.google.com/webmaster-tools/v1/sitemaps/submit).
+
+Access tokens stay in the current PHP session. Signing out or disconnecting clears local access. Reconnect when the short-lived grant expires. There is no background sync or refresh token storage. To revoke the Google grant, use [Google Account connections](https://myaccount.google.com/connections).
+
+**Performance** shows finalized web search data for the selected property, including any other paths or subdomains it covers. The 7, 28 and 90 day windows end three days before today in Pacific time and compare against the preceding period. The two charts show daily clicks and impressions. CTR uses total clicks divided by impressions and average position is weighted by impressions. Opportunities are suggestions based on the first 1,000 page rows, with at least 100 impressions and under 2% CTR. [Search Analytics](https://developers.google.com/webmaster-tools/v1/searchanalytics/query) can omit some rows. **URL inspection** uses [Google’s indexed version](https://developers.google.com/webmaster-tools/v1/urlInspection.index/inspect) of an absolute URL under this installation.
+
+Run `php modules/seo/tests/search_console_test.php` to check the integration with local fixtures. A live acceptance test requires a configured OAuth client and a verified property.
+
+### SEO dashboard and editor assistant
+
+Open **SEO Manager → SEO dashboard** for a live report on published Content pages. Filter by status, finding or maximum score, then use **Edit** or **Export filtered CSV**. The report shows 25 pages at a time. The CSV includes every matching page. **Run & save audit** stores the latest 20 site-wide summaries in the database, with UTC timestamps. Saving for the first time can add the history column on an older installation.
+
+The audit compares effective titles and descriptions, checks headings and image alt attributes, and flags broken or redirected LanaiCMS content links. It checks numeric, slug and query URLs against published records without crawling external sites, files or other modules. Decorative images with an explicit empty alt attribute are accepted. Noindex and sitemap exclusions are informational. Scores are internal diagnostics and cannot predict rankings.
+
+Open **Content → Edit → SEO** for live character counts, recommendations and approximate search and social previews. While the panel is open, the editor sends unsaved fields to the local authenticated preview handler. Previewing does not save changes. The preview loads the chosen sharing image in the browser. Its score omits cross-page duplicates, which are checked by the dashboard.
+
+### Page URLs and redirects
+
+Install the updated Apache rewrite rules before assigning slugs. For subdirectory installs, adjust `RewriteBase` to the installation path. On other servers route `page/<slug>` internally to `module.php?modname=content`, preserving the original request URI and query parameters. Existing sites, including sites with earlier SEO settings, must save SEO Manager once to enable this feature.
+
+In **Content → Edit → SEO**, enter a slug such as `our-services` for `/page/our-services`. Slugs accept ASCII letters, digits and single separating hyphens, up to 120 characters. They are stored in lowercase. The page title can use any supported language. Explicit slugs work independently of the legacy numeric URL switch.
+
+Renaming a page keeps the former slug as a permanent redirect. Clearing the slug restores the numeric or query URL. Old links go directly to the current URL for published pages. In **SEO Manager → Manage 301 redirects**, add or remove aliases under `/page/` that target published content. Aliases follow the destination page by ID. Deleting the page removes its aliases. Paths outside `/page/` are outside this manager’s scope.
+
+### Social sharing and structured data
+
+In **SEO Manager → Social sharing**, set the homepage sharing title and description and a public default image URL with alternative text. In the content editor, **SEO → Social sharing** overrides these image settings for one page. Blank social titles and descriptions use that page’s SEO text. These settings use the existing SEO columns.
+
+The shared header emits Open Graph and X (Twitter) cards and Schema.org JSON-LD. The homepage uses WebSite and published content uses WebPage. Select **Mark as an article** for editorial posts to emit Article and the Open Graph article type. Drafts and missing pages omit sharing tags. Social previews use the supplied image URL directly. Check that visitors can load it without signing in.
+
+### Sitemap and crawler rules
+
+- `seo-sitemap.php` serves the homepage and published Content pages. It skips excluded pages and pages pointing to another canonical URL. The existing Atom feed at `sitemap.php` remains available.
+- Apache with the supplied rewrite rules serves the XML at `sitemap.xml` unless a real file already exists. It serves `seo-robots.php` at `robots.txt`, preserving the existing file’s rules and appending managed paths and the sitemap location. Other servers need equivalent routing.
+- For subdirectory installations, publish crawler rules at the domain root and use domain-relative paths such as `/cms/archive/`. Check the configured base URL and enable clean content URLs only when the matching rewrite rules work.
+- Run `php modules/seo/tests/seo_test.php` and `php modules/seo/tests/audit_test.php` with PDO SQLite, DOM, SimpleXML and mbstring for the SEO regression checks.
+
 ## Recent changes
 
 ### Interface languages
@@ -81,17 +150,21 @@ Media adds its metadata and Explorer registration columns on an administrator vi
 
 Explorer Trash must be outside the public website and writable by PHP. Its location can be configured in `config.inc.php`; see the Explorer guide. Include that directory in backups if deleted and replaced versions need to be retained. Raw file URLs already embedded in content are not rewritten when files move.
 
-### Upgrading a 3.0 database to 3.3b
+### Installing or upgrading to 3.4b
 
-1. Back up the database and site files, and test the upgrade on a staging copy first.
-2. Deploy the 3.3b files while retaining the existing `config.inc.php`, uploaded files, and data directories.
-3. Either run `php install/upgrade_3.0_to_3.3b.php` from the site root using PHP CLI, or open `install/upgrade_3.0_to_3.3b.php` over HTTPS in a browser. The web form requires an active administrator's username and password (plus an authenticator code if MFA is enabled), a CSRF token, a backup confirmation, and the typed word `UPGRADE`; failed logins are rate-limited. The configured database account needs `SELECT`, `INSERT`, `UPDATE`, `CREATE`, and `ALTER` permissions.
-4. Review the result for failures, then verify administrator and member sign-in, content, media, roles, and cookie preferences.
-5. Remove `install/upgrade_3.0_to_3.3b.php` from the deployed copy after a successful run.
+For a new site, open `install/index.php` with an empty database or unused prefix and a blank `config.inc.php`. Verify the detected site URL and filesystem path. If automatic writing fails, copy the preview into the file and retry verification. The wizard preserves a different nonempty configuration. Recreating tables deletes data.
 
-The migration is rerunnable and only adds or widens schema and seeds missing 3.3b role/module records. It maps legacy `m` accounts without a role to Editor and `u` accounts without a role to Subscriber; existing role assignments and administrator accounts are left unchanged. It does not drop older tables or convert retired News/log data. The legacy CAPTCHA image endpoint is served separately from the database; if it fails after upgrading, check the deployed `images/captcha.php`, its font file, PHP GD/FreeType support, and the web-server/PHP error log.
+For an existing site, back up the files and database and test on staging. Schema changes can commit individually. Deploy the 3.4b files while preserving your configuration, uploads and data directories. Use a database account with SELECT, INSERT, UPDATE, CREATE and ALTER permissions. Run commands from the site root and stop on any error.
+
+1. For 3.0a, 3.1a or 3.2a, first run `php install/upgrade_3.0_to_3.3b.php`. Skip this step for 3.3b.
+2. Run `php install/upgrade_3.3b_to_3.4b.php` via PHP CLI. It adds SEO storage and enables route support in site metadata. It can be repeated. If the script reports invalid SEO JSON, review the original value before retrying.
+3. Apply the current rewrite rules with the correct installation path. Verify administrator and member sign-in, roles, content, media, cookie preferences, SEO Manager, saved slugs and the sitemap. Remove the deployed `install/` directory after installation or upgrade.
+
+The 3.0 to 3.3b migration is rerunnable and only adds or widens schema and seeds missing 3.3b role/module records. It maps legacy `m` accounts without a role to Editor and `u` accounts without a role to Subscriber; existing role assignments and administrator accounts are left unchanged. It does not drop older tables or convert retired News/log data. The legacy CAPTCHA image endpoint is served separately from the database; if it fails after upgrading, check the deployed `images/captcha.php`, its font file, PHP GD/FreeType support, and the web-server/PHP error log.
 
 ## Development checks
+
+With `LANAI_TEST_DB`, `LANAI_TEST_USER` and optionally `LANAI_TEST_PASSWORD` set for a disposable local MySQL or MariaDB database, run `php tests/upgrade_34.php`. It creates and drops randomly prefixed test tables.
 
 Run the isolated checks from the repository root:
 

@@ -2,6 +2,9 @@ RewriteEngine On
 # Use "/" for a root install. If LanaiCMS lives in a subfolder
 # (e.g. http://example.com/lanaicms/), change this to "/lanaicms/".
 RewriteBase /
+RewriteRule ^robots\.txt$ seo-robots.php [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^sitemap\.xml$ seo-sitemap.php [L]
 
 # Skip real files and directories
 RewriteCond %{REQUEST_FILENAME} !-f
@@ -14,6 +17,11 @@ RewriteRule ^([^/]+)/?$ module.php?modname=$1 [L,QSA]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^content/([0-9]+)/?$ module.php?modname=content&cid=$1 [L,QSA]
+
+# Custom page slugs and permanent aliases
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^page/[a-z0-9-]+/?$ module.php?modname=content [L,QSA]
 
 # SEO-friendly content-type URLs
 RewriteCond %{REQUEST_FILENAME} !-f

@@ -19,6 +19,9 @@ include_once('setconfig.inc.php');
 $bootstrapOutput = ob_get_clean();
 // setconfig.inc.php may emit the permission-warning script. Suppress it here so
 // bootstrap output cannot precede the document doctype or pollute the error log.
+if (isset($cfg['slugs'])) {
+    require __DIR__.'/modules/seo/dispatch.php';
+}
 include_once('include/header.inc.php');
 
 $theme = new Theme();

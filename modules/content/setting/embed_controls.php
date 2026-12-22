@@ -1,6 +1,7 @@
 <?php
 if (!defined('LANAI_ADMIN_REQUEST')) { http_response_code(403); exit; }
 global $db,$cfg;
+require_once dirname(__DIR__, 2).'/media/responsive.php';
 $embedChoices=array('poll'=>array(),'contact'=>array(),'media'=>array());
 foreach (array('poll'=>"SELECT pllId AS id,pllTitle AS label FROM ".$cfg['tablepre']."poll WHERE pllActive='y' ORDER BY pllTitle", 'contact'=>"SELECT conId AS id,conFname,conLname FROM ".$cfg['tablepre']."contact WHERE conActive='y' ORDER BY conFname", 'media'=>"SELECT * FROM ".$cfg['tablepre']."media ORDER BY createdAt DESC,mediaId DESC") as $type=>$sql) {
     try { $rows=$db->Execute($sql); } catch (Throwable $error) { $rows=false; }
@@ -10,7 +11,7 @@ foreach (array('poll'=>"SELECT pllId AS id,pllTitle AS label FROM ".$cfg['tablep
             $path=(string)($item['filePath']??'');
             $scheme=parse_url($path,PHP_URL_SCHEME);
             if (empty($item['explorerTrashId']) && $path!=='' && strpos($path,'//')!==0 && strpos($path,'\\')===false && (!$scheme || in_array(strtolower($scheme),array('http','https'),true))) {
-                $embedChoices[$type][]=array('value'=>(string)(int)$item['mediaId'],'text'=>($item['title']??'')?:$item['origName'],'url'=>$path,'kind'=>$item['mediaType'],'alt'=>$item['altText']??'');
+                $embedChoices[$type][]=array('value'=>(string)(int)$item['mediaId'],'text'=>($item['title']??'')?:$item['origName'],'url'=>$path,'kind'=>$item['mediaType'],'alt'=>$item['altText']??'') + LanaiResponsive::attributes($path, $cfg);
             }
         } else {
             $embedChoices[$type][]=array('value'=>(string)(int)$item['id'],'text'=>$type==='poll'?$item['label']:trim($item['conFname'].' '.$item['conLname']));

@@ -462,3 +462,19 @@ Created	Creado	Erstellt	Créé	Criado	作成日時
 Last Used	Último uso	Zuletzt verwendet	Dernière utilisation	Último uso	最終使用日時
 Revoke	Revocar	Widerrufen	Révoquer	Revogar	取り消す
 New token generated — copy it now, it won't be shown again:	Token generado. Cópialo ahora; no volverá a mostrarse:	Token erstellt. Kopieren Sie es jetzt; es wird nicht erneut angezeigt:	Jeton généré. Copiez-le maintenant ; il ne sera plus affiché :	Token gerado. Copie agora; ele não será exibido novamente:	トークンを生成しました。再表示されないため、今すぐコピーしてください：
+Homepage title	Título de la página de inicio	Titel der Startseite	Titre de la page d’accueil	Título da página inicial	ホームページのタイトル
+SEO title	Título SEO	SEO-Titel	Titre SEO	Título SEO	SEOタイトル
+Meta description	Metadescripción	Meta-Beschreibung	Méta-description	Meta descrição	メタディスクリプション
+Homepage canonical URL	URL canónica de la página de inicio	Kanonische URL der Startseite	URL canonique de la page d’accueil	URL canônica da página inicial	ホームページの正規URL
+Canonical URL	URL canónica	Kanonische URL	URL canonique	URL canônica	正規URL
+Allow search engine indexing	Permitir la indexación en buscadores	Indexierung durch Suchmaschinen erlauben	Autoriser l’indexation par les moteurs de recherche	Permitir indexação por mecanismos de busca	検索エンジンによるインデックス登録を許可
+Enable XML sitemap	Activar el mapa del sitio XML	XML-Sitemap aktivieren	Activer le plan du site XML	Ativar mapa do site XML	XMLサイトマップを有効にする
+Include in XML sitemap	Incluir en el mapa del sitio XML	In XML-Sitemap aufnehmen	Inclure dans le plan du site XML	Incluir no mapa do site XML	XMLサイトマップに含める
+Social sharing	Compartir en redes sociales	In sozialen Medien teilen	Partage sur les réseaux sociaux	Compartilhamento nas redes sociais	SNS共有
+Social title	Título para redes sociales	Social-Media-Titel	Titre pour les réseaux sociaux	Título para redes sociais	SNS用タイトル
+Social description	Descripción para redes sociales	Social-Media-Beschreibung	Description pour les réseaux sociaux	Descrição para redes sociais	SNS用説明文
+Default share image URL	URL de la imagen predeterminada para compartir	URL des Standardbilds zum Teilen	URL de l’image de partage par défaut	URL da imagem padrão para compartilhamento	既定の共有画像URL
+Share image URL	URL de la imagen para compartir	URL des Bilds zum Teilen	URL de l’image de partage	URL da imagem para compartilhamento	共有画像URL
+Image alternative text	Texto alternativo de la imagen	Alternativtext des Bildes	Texte alternatif de l’image	Texto alternativo da imagem	画像の代替テキスト
+Mark as an article	Marcar como artículo	Als Artikel kennzeichnen	Marquer comme article	Marcar como artigo	記事としてマーク
+Page slug	Slug de página	Seiten-Slug	Identifiant URL de la page	Slug da página	ページスラッグ

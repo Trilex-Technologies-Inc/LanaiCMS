@@ -26,66 +26,48 @@
 				"</td></tr></table>";
 		}
 		
-		//---------------------------
-		// Display link to first page
-		function Render_First($anchor=true)
-		{
-			global $PHP_SELF;
-			if ($anchor) {
-			?>
-				<a href="<?php echo $PHP_SELF,'?modname=',$_REQUEST['modname'],'&mf=',$_REQUEST['mf'],'&',$this->id;?>_next_page=1"><?php echo $this->first;?></a> &nbsp; 
-			<?php
-			} else {
-				print "$this->first &nbsp; ";
-			}
-		}
-		
-		//--------------------------
-		// Display link to next page
-		function render_next($anchor=true)
-		{
-			global $PHP_SELF;
-		
-			if ($anchor) {
-			?>
-			<a href="<?php echo $PHP_SELF,'?modname=',$_REQUEST['modname'],'&mf=',$_REQUEST['mf'],'&',$this->id,'_next_page=',$this->rs->AbsolutePage() + 1 ?>"><?php echo $this->next;?></a> &nbsp; 
-			<?php
-			} else {
-				print "$this->next &nbsp; ";
-			}
-		}
-		
-		//------------------
-		// Link to last page
-		
-		function render_last($anchor=true)
-		{
-			global $PHP_SELF;
-		
-			if (!$this->db->pageExecuteCountRows) return;
-			
-			if ($anchor) {
-			?>
-				<a href="<?php echo $PHP_SELF,'?modname=',$_REQUEST['modname'],'&mf=',$_REQUEST['mf'],'&',$this->id,'_next_page=',$this->rs->LastPageNo() ?>"><?php echo $this->last;?></a> &nbsp; 
-			<?php
-			} else {
-				print "$this->last &nbsp; ";
-			}
-		}
-		
-		// Link to previous page
-		function render_prev($anchor=true)
-		{
-			global $PHP_SELF;
-			if ($anchor) {
-			?>
-				<a href="<?php echo $PHP_SELF,'?modname=',$_REQUEST['modname'],'&mf=',$_REQUEST['mf'],'&',$this->id,'_next_page=',$this->rs->AbsolutePage() - 1 ?>"><?php echo $this->prev;?></a> &nbsp; 
-			<?php 
-			} else {
-				print "$this->prev &nbsp; ";
-			}
-		}
-		
+        private function contentPageUrl($page)
+        {
+            $params = array('modname' => 'content');
+            if (isset($_REQUEST['mf']) && is_string($_REQUEST['mf']) && $_REQUEST['mf'] !== '') {
+                $params['mf'] = $_REQUEST['mf'];
+            }
+            $params[$this->id . '_next_page'] = (int) $page;
+            $url = $_SERVER['PHP_SELF'] . '?' . http_build_query($params, '', '&');
+            return htmlspecialchars($url, ENT_QUOTES, 'UTF-8');
+        }
+
+        private function renderContentLink($label, $page)
+        {
+            if ($page === null) {
+                echo $label;
+            } else {
+                echo '<a href="', $this->contentPageUrl($page), '">', $label, '</a>';
+            }
+            echo ' &nbsp; ';
+        }
+
+        function Render_First($anchor=true)
+        {
+            $this->renderContentLink($this->first, $anchor ? 1 : null);
+        }
+
+        function render_next($anchor=true)
+        {
+            $this->renderContentLink($this->next, $anchor ? $this->rs->AbsolutePage() + 1 : null);
+        }
+
+        function render_last($anchor=true)
+        {
+            if (!$this->db->pageExecuteCountRows) return;
+            $this->renderContentLink($this->last, $anchor ? $this->rs->LastPageNo() : null);
+        }
+
+        function render_prev($anchor=true)
+        {
+            $this->renderContentLink($this->prev, $anchor ? $this->rs->AbsolutePage() - 1 : null);
+        }
+
 		//--------------------------------------------------------
 		// Simply rendering of grid. You should override this for
 		// better control over the format of the grid

@@ -24,7 +24,12 @@
         const body = new URLSearchParams({csrf_token: config.csrf, revision: String(config.revision)});
         ['analytics','external','marketing'].forEach(function (key) { body.set(key, choices[key] ? '1' : '0'); });
         try {
-            const response = await fetch(config.endpoint, {method:'POST', credentials:'same-origin', headers:{Accept:'application/json'}, body:body});
+            // The CMS base URL can use a different host alias from the page session.
+            const configured = new URL(config.endpoint, document.baseURI);
+            const endpoint = new URL(window.location.origin);
+            endpoint.pathname = configured.pathname;
+            endpoint.search = configured.search;
+            const response = await fetch(endpoint.href, {method:'POST', credentials:'same-origin', headers:{Accept:'application/json'}, body:body});
             const result = await response.json();
             if (!response.ok || !result.saved) throw new Error('save');
             // Reload unloads optional scripts already running after consent is withdrawn.

@@ -27,6 +27,7 @@
         convert_urls: false,
         setup: function (editor) {
             window.lanaiSetupEmbeds(editor);
+            editor.on('input change undo redo SetContent', function () { form.dispatchEvent(new Event('lanai-body-change')); });
             editor.on('focus', function () { document.getElementById('content-insert-target').value = editor.id; });
         }
     }).catch(plainEditor);

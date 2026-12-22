@@ -12,6 +12,16 @@
             node = document.createElement(choice.kind === 'image' ? 'img' : 'a');
             if (choice.kind === 'image') {
                 node.src = url.href; node.alt = choice.alt || ''; node.style.maxWidth = '100%';
+                if (choice.width && choice.height) {
+                    node.width = choice.width;
+                    node.height = choice.height;
+                    node.style.height = 'auto';
+                }
+                if (choice.srcset) {
+                    node.srcset = choice.srcset;
+                    node.sizes = '(max-width: 1200px) 100vw, 1200px';
+                }
+                node.decoding = 'async';
             } else {
                 node.href = url.href; node.textContent = choice.text;
             }

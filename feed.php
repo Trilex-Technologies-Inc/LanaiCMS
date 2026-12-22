@@ -1,8 +1,11 @@
 <?php
 
+// Keep bootstrap HTML out of the XML response.
+ob_start();
 include_once("include/feedcreater/feedcreator.class.php");
 $loadlang="no";
 include_once('setconfig.inc.php');
+ob_end_clean();
 include_once('modules/content/module.php');
 
 $content=new Content();
@@ -27,7 +30,7 @@ $items=$db->SelectLimit("SELECT * FROM ".$cfg['tablepre']."content WHERE conActi
 while($items && !$items->EOF){
     $item = new FeedItem();
     $item->title = $items->fields['conTitle'];
-    $item->link = $cfg['url']."/module.php?modname=content&cid=".$items->fields['conId'];
+    $item->link = LanaiSeo::url($cfg, (int)$items->fields['conId']);
     $words = $items->fields['conBody1'];
 	$words = preg_replace("'<script[^>]*>.*?</script>'si","",$words);
 	$words = preg_replace('/<a\s+.*?href="([^"]+)"[^>]*>([^<]+)<\/a>/is','\2 (\1)', $words);
@@ -46,7 +49,7 @@ while($items && !$items->EOF){
     $items->movenext();
 }
 
-switch ($_REQUEST['feed']) {
+switch ($_REQUEST['feed'] ?? 'RSS2.0') {
     case "RSS0.91" :
             $rss->saveFeed("RSS0.91",$cfg['datadir']."/feed.xml");
     break;

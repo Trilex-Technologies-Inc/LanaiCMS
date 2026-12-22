@@ -73,7 +73,7 @@ require_once __DIR__.'/language/lang-'.$installLanguage.'.php';
     <div class="container setup-container">
         <div class="setup-logo">
             <div class="brand"><span class="brand-lanai">LANAI</span> <span class="brand-cms">CMS</span></div>
-            <div class="version">Version 3.2a</div>
+            <div class="version">Version 3.4b</div>
         </div>
 
         <div class="content">
@@ -81,7 +81,11 @@ require_once __DIR__.'/language/lang-'.$installLanguage.'.php';
             if (empty($_REQUEST['step'])) {
                 include_once("step_a.php");
             } else {
-                if (file_exists("step_" . $_REQUEST['step'] . ".php")) {
+                $step = (string) $_REQUEST['step'];
+                if ((in_array($step, ['4','5'], true) && empty($_SESSION['lanai_database_ready']))
+                    || ($step === '6' && empty($_SESSION['lanai_config_verified']))) {
+                    echo '<div class="alert alert-warning">Complete database setup and configuration verification first.</div>';
+                } elseif (in_array($step, ['a','b','1','2','3','4','5','6'], true)) {
                     include_once("step_" . $_REQUEST['step'] . ".php");
                 } else {
                     ?>

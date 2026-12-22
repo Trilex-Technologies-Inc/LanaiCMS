@@ -9,6 +9,7 @@ if (($_SERVER['REQUEST_METHOD']??'')!=='POST' || !is_string($_POST['csrf_token']
 }
 if (in_array($action,array('new','edit'),true)) {
     $contentAction = $action;
+    $slugTransaction = false;
     $contentValues = array('conId'=>is_scalar($_POST['mid']??null)?(int)$_POST['mid']:0);
     foreach (array('conTitle','conBody1','conBody2','conAllowComments','conMenu') as $field) $contentValues[$field]=is_string($_POST[$field]??null)?$_POST[$field]:'';
     $contentNeedsReview = lanai_content_needs_review($sys_lanai);
@@ -21,21 +22,42 @@ if (in_array($action,array('new','edit'),true)) {
         } elseif (!$sys_lanai->userHasCapability('edit_content') && !$sys_lanai->userHasCapability('edit_own_content')) {
             $sys_lanai->getErrorBox(_CONTENT_NO_PERMISSION); return;
         }
+        $seoJson = null;
+        $slug = null;
+        if (!empty($isFullAdmin) && isset($_POST['seo']) && property_exists($obMeta, 'mtaSeo')) {
+            require_once dirname(__DIR__, 2).'/seo/module.php';
+            if (!is_array($_POST['seo'])) throw new InvalidArgumentException('Invalid SEO settings.');
+            if (isset($cfg['slugs']) && array_key_exists('slug', $_POST['seo'])) {
+                $slug = LanaiRoutes::slug($_POST['seo']['slug']);
+            }
+            $seoJson = json_encode(LanaiSeo::values($_POST['seo'], false), JSON_THROW_ON_ERROR);
+        }
         $values=lanai_content_values($_POST,$contentNeedsReview);
         if (!$content->ensureEditorSchema()) throw new RuntimeException('schema');
+        if ($slug !== null) {
+            $slugTransaction = $db->BeginTrans();
+            if (!$slugTransaction) throw new RuntimeException('transaction');
+        }
         if ($action==='new') {
-            $id=$content->setNewContent($values['conTitle'],$values['conBody1'],$values['conBody2'],$values['conAllowComments'],$contentNeedsReview);
+            $id=$content->setNewContent($values['conTitle'],$values['conBody1'],$values['conBody2'],$values['conAllowComments'],$contentNeedsReview,$seoJson);
             if (!$id) throw new RuntimeException('save');
             $menuFailed=false; $pendingNow=$contentNeedsReview;
+        } else {
+            $id=$contentValues['conId']; $menuFailed=false;
+            $pendingNow=$contentNeedsReview && $record->fields['conActive']!=='y';
+            if (!$content->setEditContent($id,$values['conTitle'],$values['conBody1'],$values['conBody2'],$values['conAllowComments'],$pendingNow,$seoJson)) throw new RuntimeException('save');
+        }
+        if ($slugTransaction) {
+            LanaiRoutes::assign($db, $cfg['tablepre'], (int)$id, $slug);
+            if (!$db->CommitTrans()) throw new RuntimeException('commit');
+            $slugTransaction = false;
+        }
+        if ($action==='new') {
             // A menu link would point at a page the public cannot see yet, and menus are an administrator tool.
             if ($values['conMenu']==='yes' && !$contentNeedsReview && $sys_lanai->userHasCapability('manage_options')) {
                 try { $menuFailed=!$content->setContentMenu($id,$values['conTitle']); }
                 catch (Throwable $error) { $menuFailed=true; }
             }
-        } else {
-            $id=$contentValues['conId']; $menuFailed=false;
-            $pendingNow=$contentNeedsReview && $record->fields['conActive']!=='y';
-            if (!$content->setEditContent($id,$values['conTitle'],$values['conBody1'],$values['conBody2'],$values['conAllowComments'],$pendingNow)) throw new RuntimeException('save');
         }
         $sys_lanai->go2Page('setting.php?modname=content&mf=coneditform&mid='.(int)$id.'&saved=1'.($menuFailed?'&menu_failed=1':'').($pendingNow?'&review=1':''));
         return;
@@ -44,6 +66,7 @@ if (in_array($action,array('new','edit'),true)) {
     } catch (Throwable $error) {
         $contentError='Your content could not be saved. Your text is still below. Check database access and retry; no menu was created for this failed save.';
     }
+    if ($slugTransaction) $db->RollbackTrans();
     include __DIR__.'/editor_form.php';
     return;
 }

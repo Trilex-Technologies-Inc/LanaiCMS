@@ -45,7 +45,7 @@ class BarPlot extends Plot {
 //---------------
 // CONSTRUCTOR
     function __construct($datay,$datax=false) {
-	$this->Plot($datay,$datax);		
+	parent::__construct($datay,$datax);
 	++$this->numpoints;
     }
 

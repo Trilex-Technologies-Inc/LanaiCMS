@@ -185,17 +185,10 @@ switch ($resource) {
             api_respond(array('items' => $items, 'limit' => $limit, 'offset' => $offset));
         }
 
-<<<<<<< HEAD
         $itemRs = $ctype->getItemBySlug($ctpId, $itemSlug);
         if ($itemRs->recordcount() < 1) {
             api_error('Item not found', 404);
         }
-=======
-$itemRs = $ctype->getItemBySlug($ctpId, $itemSlug);
-if ($itemRs->recordcount() < 1) {
-    api_error('Item not found', 404);
-}
->>>>>>> 471332ec9ca38ac3c0ce5e2519e3b9116636b7c1
 
         if ($method === 'PUT' || $method === 'PATCH') {
             $userId = api_require_auth();

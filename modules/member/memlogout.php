@@ -10,6 +10,7 @@ include_once($modfunction);
 
 $_SESSION['uid'] = 0;
 unset($_SESSION['uid'], $_SESSION['mfa_pending'], $_SESSION['mfa_verified'], $_SESSION['mfa_setup']);
+unset($_SESSION['lanai_gsc']);
 session_regenerate_id(true);
 
 $sys_lanai->go2Page("index.php");

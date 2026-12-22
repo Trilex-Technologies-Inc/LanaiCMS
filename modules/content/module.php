@@ -79,7 +79,7 @@ class Content
         return $rs && !$rs->EOF ? (int)$rs->fields['n'] : 0;
     }
 
-    function setEditContent($conId, $conTitle, $conBody1, $conBody2, $allowComments = 'n', $submitForReview = false)
+    function setEditContent($conId, $conTitle, $conBody1, $conBody2, $allowComments = 'n', $submitForReview = false, $seo = null)
     {
         $conId = (int)$conId;
         $uid = (int)$this->uid;
@@ -88,12 +88,14 @@ class Content
         $conBody1 = $this->db->qstr($conBody1);
         $conBody2 = $this->db->qstr($conBody2);
         $allowComments = $this->db->qstr($allowComments === 'y' ? 'y' : 'n');
+        $seoUpdate = $seo === null ? '' : 'conSeo = '.$this->db->qstr($seo).',';
         $review = $submitForReview ? "conActive = 'n', conPending = 'y'," : '';
 
         $sql = "
         UPDATE {$this->cfg['tablepre']}content
         SET
             $review
+            $seoUpdate
             userId      = $uid,
             conTitle    = $conTitle,
             conBody1    = $conBody1,
@@ -114,7 +116,7 @@ class Content
 
 
     //conId  userId  conTitle  conBody1  conBody2  conModified  conActive
-    function setNewContent($conTitle, $conBody1, $conBody2, $allowComments = 'n', $pendingReview = false)
+    function setNewContent($conTitle, $conBody1, $conBody2, $allowComments = 'n', $pendingReview = false, $seo = null)
     {
         $uid = (int)$this->uid;
 
@@ -122,13 +124,15 @@ class Content
         $conBody1 = $this->db->qstr($conBody1);
         $conBody2 = $this->db->qstr($conBody2);
         $allowComments = $this->db->qstr($allowComments === 'y' ? 'y' : 'n');
+        $seoColumn = $seo === null ? '' : ', conSeo';
+        $seoValue = $seo === null ? '' : ', '.$this->db->qstr($seo);
         $active = $pendingReview ? "'n'" : "'y'";
         $pending = $pendingReview ? "'y'" : "'n'";
 
         $sql = "
         INSERT INTO {$this->cfg['tablepre']}content
-        (userId, conTitle, conBody1, conBody2, conAllowComments, conModified, conActive, conPending)
-        VALUES ($uid, $conTitle, $conBody1, $conBody2, $allowComments, NOW(), $active, $pending)
+        (userId, conTitle, conBody1, conBody2, conAllowComments, conModified, conActive, conPending$seoColumn)
+        VALUES ($uid, $conTitle, $conBody1, $conBody2, $allowComments, NOW(), $active, $pending$seoValue)
     ";
 
         $rs = $this->db->Execute($sql);
@@ -147,6 +151,9 @@ class Content
         $sql = "DELETE FROM " . $this->cfg['tablepre'] . "content 
 					WHERE conId=" . intval($mid);
         $rs = $this->db->execute($sql);
+        if ($rs && isset($this->cfg['slugs'])) {
+            return $this->db->Execute("DELETE FROM ".$this->cfg['tablepre']."seo_routes WHERE conId=".(int)$mid);
+        }
         return $rs;
     }
 

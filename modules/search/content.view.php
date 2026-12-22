@@ -1,10 +1,5 @@
 <?php
-// Generate SEO-friendly URL
-if ($cfg['seo'] == "yes") {
-    $link = "/content/" . $this->rs->fields['conId'];
-} else {
-    $link = "/module.php?modname=content&cid=" . $this->rs->fields['conId'];
-}
+$link = LanaiSeo::url($cfg, (int)$this->rs->fields['conId']);
 ?>
 
 <div class="card mb-3 shadow-sm border-0">
@@ -14,7 +9,7 @@ if ($cfg['seo'] == "yes") {
     </h5>
     <p class="card-text">
       <a href="<?= htmlspecialchars($link); ?>" class="text-decoration-none text-primary">
-        <?= htmlspecialchars($cfg['url'] . $link); ?>
+        <?= htmlspecialchars($link); ?>
       </a>
     </p>
   </div>

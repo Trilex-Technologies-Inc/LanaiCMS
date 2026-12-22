@@ -206,7 +206,6 @@ function getLanguage() {
 
     <!-- Navigation Buttons -->
     <div class="d-flex justify-content-between">
-        <input type="hidden" name="step" value="<?=($_REQUEST['step']-1)?>">
         <button type="button" class="btn btn-secondary" onclick="history.back();">&lt; <?=_SETUP_BACK; ?></button>
 
         <input type="hidden" name="step" value="<?=($_REQUEST['step']+1)?>">

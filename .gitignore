@@ -1,0 +1,12 @@
+# Optional Lanai packages and their installation assets
+/modules/seo/
+/modules/shop/
+/modules/service/
+/assets/js/seo-assistant.js
+/assets/js/vitals.js
+/assets/vendor/web-vitals/
+/assets/js/shop-*.js
+/assets/shop-*.css
+/assets/service.css
+/images/shop/
+/ebay-deletion.php

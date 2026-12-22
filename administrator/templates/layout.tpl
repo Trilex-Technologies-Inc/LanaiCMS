@@ -45,6 +45,7 @@
           <li><a class="settings-nav-link" data-module="block" href="setting.php?modname=block"><i class="bi bi-grid-3x3-gap"></i><span>{$adminLabels['Blocks']}</span></a></li>
           <li><a class="settings-nav-link" data-module="theme" href="setting.php?modname=theme"><i class="bi bi-palette"></i><span>{$adminLabels['Theme']}</span></a></li>
           <li><a class="settings-nav-link" data-module="language" href="setting.php?modname=language"><i class="bi bi-translate"></i><span>{$adminLabels['Language']}</span></a></li>
+          <li><a class="settings-nav-link" data-module="seo" href="setting.php?modname=seo"><i class="bi bi-search"></i><span>SEO Manager</span></a></li>
           <li><a class="settings-nav-link" data-module="privacy" href="setting.php?modname=privacy"><i class="bi bi-shield-check"></i><span>{$adminLabels['Privacy &amp; Compliance']}</span></a></li>
           <li><a class="settings-nav-link" data-module="config" href="setting.php?modname=config"><i class="bi bi-sliders"></i><span>{$adminLabels['Configuration']}</span></a></li>
         </ul>

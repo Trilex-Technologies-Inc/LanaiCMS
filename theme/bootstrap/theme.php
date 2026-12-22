@@ -74,7 +74,8 @@
 			return array($blcArray,$blcArrayTitle);
   	}
         function getBanners() {
-            global $sys_lanai;
+            global $sys_lanai, $cfg;
+            require_once dirname(__DIR__, 2).'/modules/media/responsive.php';
 
             $banners = array();
             $rs=$sys_lanai->getBanners();
@@ -89,6 +90,7 @@
                     'title' => $rs->fields['banTitle'],
                     'description' => $rs->fields['banDescription'],
                     'image' => $rs->fields['banImage'],
+                    'srcset' => LanaiResponsive::attributes((string)$rs->fields['banImage'], $cfg)['srcset'] ?? '',
                     'url' => $rs->fields['banURL'],
                     'position' => !empty($rs->fields['banPosition']) ? $rs->fields['banPosition'] : 'l',
                     'color' => !empty($rs->fields['banColor']) ? $rs->fields['banColor'] : '#000000'

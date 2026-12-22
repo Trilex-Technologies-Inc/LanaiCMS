@@ -49,6 +49,7 @@ $cfg['url'] = $cfg_url;
 $cfg['title'] = $cfg_title;
 
 $cfg['theme'] = $cfg_theme;
+$cfg['public_calendar'] = !empty($cfg_public_calendar);
 $cfg['lang'] = $cfg_lang;
 $cfg['dir'] = $cfg_dir;
 $cfg['datadir'] = $cfg_datadir;
@@ -100,6 +101,8 @@ if (!empty($_SESSION['uid'])) {
         unset($_SESSION['uid'], $_SESSION['mfa_verified'], $_SESSION['mfa_pending']);
     }
 }
+
+if (empty($_SESSION['uid'])) unset($_SESSION['lanai_gsc']);
 
 require_once __DIR__ . '/modules/privacy/module.php';
 $lanaiPrivacy = new LanaiPrivacy($db, $tablepre, $cfg['url']);
@@ -223,6 +226,8 @@ $metaRow = $db->GetRow(
 $db->SetFetchMode($previousFetchMode);
 if (is_array($metaRow)) {
     $metaPropertyNames = array(
+        'mtaseohistory' => 'mtaSeoHistory',
+        'mtaseo' => 'mtaSeo',
         'mtadescription' => 'mtaDescription',
         'mtaabstract' => 'mtaAbstract',
         'mtaauthor' => 'mtaAuthor',
@@ -241,4 +246,7 @@ if (is_array($metaRow)) {
     }
 }
 
-?>
+require_once __DIR__.'/modules/seo/module.php';
+if (!empty(LanaiSeo::decode($obMeta->mtaSeo ?? null)['routes'])) {
+    $cfg['slugs'] = LanaiRoutes::current($db, $cfg['tablepre']);
+}

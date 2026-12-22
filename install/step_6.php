@@ -1,3 +1,7 @@
+<?php
+if (empty($_SESSION['lanai_config_verified'])) return;
+unset($_SESSION['password'], $_SESSION['dbpw'], $_SESSION['lanai_database_ready'], $_SESSION['lanai_config_verified']);
+?>
 <div class="container mt-5">
     <div class="card shadow-sm p-4 text-center">
         <!-- Success Message -->

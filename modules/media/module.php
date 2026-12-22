@@ -1,6 +1,7 @@
 <?php
 
 include_once("class.MediaPager.php");
+require_once __DIR__.'/responsive.php';
 
 /**
  * Media — a simple media library: upload, browse, and delete images/files
@@ -164,6 +165,7 @@ class Media
                         " . ($imgInfo ? intval($imgInfo[0]) : "NULL") . ", " . ($imgInfo ? intval($imgInfo[1]) : "NULL") . ",
                         " . $this->db->qstr($altText) . ", " . (int) $this->uid . ", NOW())";
         if (!$this->db->Execute($sql)) {
+            LanaiResponsive::remove($destPath);
             @unlink($destPath);
             if ($thumbWebPath) @unlink($destDir . DIRECTORY_SEPARATOR . 'thumb_' . $filename);
             return false;
@@ -239,8 +241,9 @@ class Media
                 $ok = function_exists('imagewebp') ? imagewebp($thumb, $thumbPath) : false;
                 break;
         }
-        imagedestroy($src);
         imagedestroy($thumb);
+        LanaiResponsive::generate($src, $srcPath, $ext);
+        imagedestroy($src);
 
         return $ok ? ('datacenter/media/image/' . $thumbFilename) : null;
     }
@@ -265,6 +268,9 @@ class Media
             if (!empty($relPath)) {
                 $abs = $base . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relPath);
                 if (is_file($abs)) {
+                    if (preg_match('~^datacenter/media/image/[a-f0-9]{24}\.(?:png|jpe?g)$~D', $relPath)) {
+                        LanaiResponsive::remove($abs);
+                    }
                     @unlink($abs);
                 }
             }

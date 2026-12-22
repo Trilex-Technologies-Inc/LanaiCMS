@@ -24,7 +24,7 @@ if (in_array($action,array('new','edit'),true)) {
         }
         $seoJson = null;
         $slug = null;
-        if (!empty($isFullAdmin) && isset($_POST['seo']) && property_exists($obMeta, 'mtaSeo')) {
+        if (!empty($isFullAdmin) && isset($_POST['seo']) && property_exists($obMeta, 'mtaSeo') && lanai_package_enabled('seo')) {
             require_once dirname(__DIR__, 2).'/seo/module.php';
             if (!is_array($_POST['seo'])) throw new InvalidArgumentException('Invalid SEO settings.');
             if (isset($cfg['slugs']) && array_key_exists('slug', $_POST['seo'])) {

@@ -15,9 +15,53 @@ Run `bash tests/check-php83.sh` with PHP 8.3 CLI. Set `PHP_BIN` to select an alt
 
 For the separate MySQL or MariaDB metadata regression, set `LANAI_TEST_DB`, `LANAI_TEST_USER` and, if needed, `LANAI_TEST_PASSWORD` for a local test database. Run `php tests/mysqli_metadata.php`. The database user must be able to create temporary tables.
 
+## Module discovery
+
+### One-time update
+
+Back up your site and database. Apply older Shop or Service Manager setup overlays first if you plan to use them, since those archives include an earlier package helper. Extract LanaiCMS-3.4b-Module-Discovery.zip into the site root, usually public_html, preserving paths. Merge any local edits to the core files before replacing them. This update includes setconfig.inc.php, the CMS bootstrap. Your personal config.inc.php is excluded. No database migration, cron job or reinstallation of existing modules is required.
+
+### Add a module
+
+1. Use only trusted code. Extract the module so its base file is modules/example/module.php. Copy any separate assets to their documented locations. Zip files sitting inside modules/ are not scanned.
+2. Sign in as a full administrator. Open Modules or select Scan again. The page checks the top level of modules/ for new folders. It reads metadata without including candidate PHP files.
+3. Choose Install module to register and enable a conventional module. A legacy module with setting/install.php offers Start installer instead. Follow its setup instructions. A legacy installer is responsible for registering itself. Its setup access lasts 30 minutes for the current administrator.
+4. Open settings to finish any module-specific setup. Public modules can be linked from the menu using module.php?modname=example. Inspect the module's permissions and publication settings before adding a public link.
+
+Built-in modules are excluded from discovery. Shop and Service Manager retain their existing setup screens. SEO Manager and the nested eBay Connector retain their package controls. Manage packages still verifies matching release ZIPs. A copied folder has no ZIP checksum verification. Placing PHP files on a web server is a trust decision even before registration. Discovery is not a sandbox.
+
+### Optional demo
+
+Extract Lanai-Hello-Module-Example.zip at the site root. Open Modules and click Install module beside Hello Lanai. The administrator-only confirmation page verifies that registration worked. The demo has no public page or custom tables. Use the existing Modules controls to disable it.
+
+### Folder structure for developers
+
+Use an identifier starting with a letter and containing only letters, numbers and underscores, up to 50 characters. Provide module.php and at least one of index.php, setting/index.php or setting/install.php. For public pages include language files for the site's supported locales. Protect administrative files against direct access. Require full administrator privileges and CSRF checks for state changes. Keep installation routines idempotent.
+
+Optional modules/example/lanai.json
+
+```json
+{
+  "id": "example",
+  "name": "Example",
+  "version": "1.0.0",
+  "core": "3.4b",
+  "requires": {},
+  "setup": "Open settings to configure the module."
+}
+```
+
+The ID must match the folder. For a dependency use a minimum version such as `"requires": {"shop":"8.5.0"}`. The scanner ignores arbitrary entry paths and settings links in metadata. Correct missing files, invalid metadata, symbolic links and dependency errors before rescanning. Generic registration adds the module to the existing registry. It does not generate database tables, sidebar entries or a public menu automatically.
+
+## Optional packages in 3.4b
+
+Use **Modules → Manage packages / Upload ZIP** as a full administrator. PHP ZIP is required for web installation. Upload the original archive from the matching release. Back up files and the database first. Package installation replaces package files and preserves database records. Disabling hides functionality while retaining settings and content. On shared hosting, check PHP write access to modules and the destination asset directories.
+
+SEO Manager and Shop install independently. For Shop, open its settings and select Install Shop or Upgrade Shop if prompted. Shop 8 adds eBay automation, separate website allocations for linked listings, promotions, reports and saved cart recovery alongside member order history, shipment tracking and returns. It supports manual payment, Interac e-Transfer, Stripe and PayPal, with optional Canadian shipping and tax calculations. Review stock and SMTP settings before enabling it under Shop → Orders. Install the optional eBay Connector after Shop. Open Shop and apply any requested table update before enabling imports. Disable the connector first if disabling Shop. Remove any public menu links to a disabled Shop.
+
 ## SEO Manager
 
-Full administrators can open **Site → SEO Manager** at `setting.php?modname=seo`. New installs include SEO storage. On 3.3b, run the CLI upgrade below or back up the database and save this form once using a database account with CREATE and ALTER permissions. This creates the prefixed `seo_routes` table and adds nullable `conSeo`, `mtaSeo` and `mtaSeoHistory` columns to the prefixed content and meta tables. Existing pages work before this upgrade.
+After installing the optional package, full administrators can open **Site → SEO Manager** at `setting.php?modname=seo`. New installs include SEO storage. On 3.3b, run the CLI upgrade below or back up the database and save this form once using a database account with CREATE and ALTER permissions. This creates the prefixed `seo_routes` table and adds nullable `conSeo`, `mtaSeo` and `mtaSeoHistory` columns to the prefixed content and meta tables. Existing pages work before this upgrade.
 
 Set a homepage title, default description and homepage canonical URL. Open **Content → Edit → SEO** for individual page overrides. Blank fields use the page title, a plain-text excerpt and the configured site URL. The site-wide indexing switch overrides individual page preferences. Use noindex to discourage indexing and keep the page crawlable so crawlers can read the directive.
 
@@ -38,7 +82,7 @@ Open **Site → SEO Manager → Search Console** as a full administrator. The lo
 
 1. Enable the [Google Search Console API](https://console.cloud.google.com/apis/library/searchconsole.googleapis.com) in a Google Cloud project. Configure the OAuth audience and consent screen. Add your Google account as a test user if the app is in testing.
 2. Create a Web application OAuth client using [Google’s server-side OAuth guide](https://developers.google.com/identity/protocols/oauth2/web-server). Register the exact redirect URI displayed in SEO Manager, including the installation subdirectory and query string. For example, `https://example.org/cms/setting.php?modname=seo&mf=console`. Use the same HTTPS origin for the administrator session.
-3. Set `LANAI_GSC_CLIENT_ID` and `LANAI_GSC_CLIENT_SECRET` in the environment available to the PHP web process. Keep these values outside the repository and web root. Reload the PHP service if required by your host.
+3. Enter the client ID and client secret under **Google OAuth credentials** and click **Save credentials**. PHP needs write access one directory above the document root. The private file (`.lanai-gsc-<installation path hash>.json`, mode 0600) contains the secret in plain text. Keep it outside all served directories and repositories. If you move the installation, save the credentials again. A complete pair of PHP environment variables `LANAI_GSC_CLIENT_ID` and `LANAI_GSC_CLIENT_SECRET` takes precedence and disables the form.
 4. Connect a Google account with access to a verified domain or URL-prefix property covering the installation. Select the property if several match. **Refresh properties** reloads access after a verification or permission change.
 
 The default scope is `webmasters.readonly`. Checking **Allow sitemap submission** requests `webmasters` access. Submission only occurs when you explicitly press **Submit LanaiCMS sitemap** on the Sitemaps tab. This sends the installation’s `seo-sitemap.php` URL. See [Google’s sitemap submission reference](https://developers.google.com/webmaster-tools/v1/sitemaps/submit).
@@ -154,10 +198,12 @@ Explorer Trash must be outside the public website and writable by PHP. Its locat
 
 For a new site, open `install/index.php` with an empty database or unused prefix and a blank `config.inc.php`. Verify the detected site URL and filesystem path. If automatic writing fails, copy the preview into the file and retry verification. The wizard preserves a different nonempty configuration. Recreating tables deletes data.
 
-For an existing site, back up the files and database and test on staging. Schema changes can commit individually. Deploy the 3.4b files while preserving your configuration, uploads and data directories. Use a database account with SELECT, INSERT, UPDATE, CREATE and ALTER permissions. Run commands from the site root and stop on any error.
+A nonempty root `config.inc.php` locks the fresh-install wizard. The 3.3b upgrade command reads the existing database settings directly. Opening the installer does not upgrade the database.
+
+For an existing site, back up the files and database and test on staging. Schema changes can commit individually. Deploy the 3.4b files while preserving your configuration, uploads and data directories. Use a database account with SELECT, INSERT, UPDATE, CREATE and ALTER permissions. Run any terminal commands from the site root and stop on any error.
 
 1. For 3.0a, 3.1a or 3.2a, first run `php install/upgrade_3.0_to_3.3b.php`. Skip this step for 3.3b.
-2. Run `php install/upgrade_3.3b_to_3.4b.php` via PHP CLI. It adds SEO storage and enables route support in site metadata. It can be repeated. If the script reports invalid SEO JSON, review the original value before retrying.
+2. Sign in as a full administrator, open `setting.php?modname=setting&mf=upgrade`, confirm the backup and select **Upgrade to 3.4b**. Keep the uploaded `install/` directory until this succeeds. Alternatively run `php install/upgrade_3.3b_to_3.4b.php` via PHP CLI. It adds SEO storage and enables route support in site metadata. It can be repeated. If the script reports invalid SEO JSON, review the original value before retrying.
 3. Apply the current rewrite rules with the correct installation path. Verify administrator and member sign-in, roles, content, media, cookie preferences, SEO Manager, saved slugs and the sitemap. Remove the deployed `install/` directory after installation or upgrade.
 
 The 3.0 to 3.3b migration is rerunnable and only adds or widens schema and seeds missing 3.3b role/module records. It maps legacy `m` accounts without a role to Editor and `u` accounts without a role to Subscriber; existing role assignments and administrator accounts are left unchanged. It does not drop older tables or convert retired News/log data. The legacy CAPTCHA image endpoint is served separately from the database; if it fails after upgrading, check the deployed `images/captcha.php`, its font file, PHP GD/FreeType support, and the web-server/PHP error log.

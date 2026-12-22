@@ -1,4 +1,5 @@
 <?php
+if (!defined('LANAI_INSTALL_ENTRY')) { http_response_code(404); exit; }
 require_once __DIR__ . '/../include/lanai/site_url.php';
 function getLanguage() {
     return array_map('basename', glob(__DIR__.'/../language/lang-*.php') ?: array());
@@ -93,7 +94,7 @@ function getLanguage() {
                     $pwsstr = '';
                     for ($i=0; $i<16; $i++) { $pwsstr .= $pwdarr[rand(0,61)]; }
                 ?>
-                <input type="text" name="password" class="form-control" value="<?=$pwsstr; ?>">
+                <input type="password" autocomplete="new-password" name="password" class="form-control" value="<?=$pwsstr; ?>">
             </div>
         </div>
 

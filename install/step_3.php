@@ -1,4 +1,5 @@
 <?php
+if (!defined('LANAI_INSTALL_ENTRY')) { http_response_code(404); exit; }
     unset($_SESSION['lanai_database_ready'], $_SESSION['lanai_config_verified']);
     if (!preg_match('/^[A-Za-z0-9_]*$/D', $_REQUEST['tablepre'] ?? '')) {
         echo 'Use letters, numbers or underscores for the table prefix.';
@@ -274,7 +275,7 @@ foreach (LanaiPrivacyData::schemas($_SESSION['tablepre']) as $privacyTable=>$pri
             PRIMARY KEY  (`conId`)
           )";
     dbexecute("Create Table Content",$sql);
-    require_once __DIR__.'/../modules/seo/routes.php';
+    require_once __DIR__.'/../include/lanai/routes.php';
     dbexecute('Create SEO routes', LanaiRoutes::schema($_SESSION['tablepre']));
 
 ?>

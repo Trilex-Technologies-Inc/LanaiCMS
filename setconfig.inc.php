@@ -151,9 +151,18 @@ document.addEventListener("DOMContentLoaded", function () {
 }
 
 
+require_once __DIR__.'/include/lanai/packages.php';
+require_once __DIR__.'/include/lanai/discovery.php';
+$lanaiFolders = new LanaiDiscovery($db,$tablepre);
+if (!defined('LANAI_ADMIN_REQUEST') && isset($_REQUEST['modname']) &&
+    (!is_string($_REQUEST['modname']) || !$lanaiFolders->allowed(trim($_REQUEST['modname'])))) {
+    http_response_code(404);
+    exit;
+}
+
 // EzShoping Cart
 if (empty($loadlang) || $loadlang === 'yes') {
-    if (file_exists('modules/ezshopingcart/cartsession.php')) {
+    if (file_exists('modules/ezshopingcart/cartsession.php') && $lanaiFolders->allowed('ezshopingcart')) {
         include_once('modules/ezshopingcart/cartsession.php');
     }
 }
@@ -246,7 +255,7 @@ if (is_array($metaRow)) {
     }
 }
 
-require_once __DIR__.'/modules/seo/module.php';
-if (!empty(LanaiSeo::decode($obMeta->mtaSeo ?? null)['routes'])) {
+require_once __DIR__.'/include/lanai/metadata.php';
+if (!empty(LanaiMetadata::decode($obMeta->mtaSeo ?? null)['routes'])) {
     $cfg['slugs'] = LanaiRoutes::current($db, $cfg['tablepre']);
 }

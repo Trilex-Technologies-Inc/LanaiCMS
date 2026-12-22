@@ -27,6 +27,7 @@ if (!$mem || (!$isFullAdmin && !$staffModules)) {
 $modname = $_REQUEST['modname'] ?? '';
 $mf = $_REQUEST['mf'] ?? '';
 $route = lanai_admin_route(__DIR__, $modname, $mf);
+if ($route && !$lanaiFolders->allowed($route['module'],true,$mf)) $route=false;
 if (!$isFullAdmin && $route) {
     if ($route['module'] === 'setting' && basename($route['file']) === 'dashboard.php') {
         // The overview is for administrators; staff land on their first permitted area.
@@ -70,6 +71,14 @@ $smarty->assign('settingUserName', htmlspecialchars($settingUserName, ENT_QUOTES
 $smarty->assign('adminLabels', lanai_interface_labels());
 $smarty->assign('adminLocale', lanai_language_locale($cfg['lang'] ?? 'english'));
 $smarty->assign('isSettingsDashboard', $isSettingsDashboard);
+$packages = array_map('lanai_package_enabled',lanai_package_ids());
+$smarty->assign('packages',$packages);
+if ($isFullAdmin && $packages['shop']) {
+    $shopNav = __DIR__.'/modules/shop/navigation.tpl';
+    if (is_file($shopNav)) $smarty->assign('shopNavigation',$shopNav);
+    $channelNav = __DIR__.'/modules/shop/extensions/ebay/navigation.tpl';
+    if ($packages['ebay'] && is_file($channelNav)) $smarty->assign('channelNavigation',$channelNav);
+}
 $smarty->assign('adminFull', (bool)$isFullAdmin);
 $smarty->assign('adminModules', array(
     'content' => in_array('content', $staffModules, true),

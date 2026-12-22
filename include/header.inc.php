@@ -20,14 +20,14 @@ function safeMeta($field) {
     }
     return (string)$field;
 }
-require_once __DIR__.'/../modules/seo/module.php';
+require_once __DIR__.'/../include/lanai/metadata.php';
 $seoHome = basename($_SERVER['SCRIPT_NAME'] ?? '') === 'index.php';
 $seoPage = null;
 if (!$seoHome && $modname === 'content' && in_array($_REQUEST['mf'] ?? '', ['', 'index'], true)) {
     $seoId = (int)($_REQUEST['cid'] ?? 0);
     $seoPage = $db->GetRow("SELECT * FROM ".$cfg['tablepre']."content WHERE conId=? AND conActive='y'", [$seoId]) ?: [];
 }
-$seoMeta = LanaiSeo::metadata($cfg, LanaiSeo::decode($obMeta->mtaSeo ?? null),
+$seoMeta = LanaiMetadata::metadata($cfg, LanaiMetadata::decode($obMeta->mtaSeo ?? null),
     safeMeta($obMeta->mtaDescription), $seoHome, $seoPage);
 $description = $seoMeta['description'];
 $abstract     = safeMeta($obMeta->mtaAbstract);
@@ -62,7 +62,7 @@ $sys_lanai->loadAjaxFunction($modname);
     <?php if ($seoMeta['canonical'] !== ''): ?>
     <link rel="canonical" href="<?= htmlspecialchars($seoMeta['canonical'], ENT_QUOTES, 'UTF-8') ?>">
     <?php endif; ?>
-    <?= LanaiSeo::sharingTags($cfg, $seoMeta, lanai_language_locale($cfg['lang'] ?? 'english')) ?>
+    <?= LanaiMetadata::sharingTags($cfg, $seoMeta, lanai_language_locale($cfg['lang'] ?? 'english')) ?>
     <link rel="shortcut icon" href="<?= $favicon ?>">
     <link rel="alternate" type="application/rss+xml" title="<?= htmlspecialchars($cfg['title'], ENT_QUOTES); ?> - RSS Feed" href="<?= $cfg['url']; ?>/feed.php" />
     <link rel="alternate" type="application/atom+xml" title="<?= htmlspecialchars($cfg['title'], ENT_QUOTES); ?> - Atom" href="<?= $cfg['url']; ?>/feed.php?feed=ATOM"  />
@@ -92,7 +92,7 @@ $sys_lanai->loadAjaxFunction($modname);
     <script type="text/javascript" src="include/jscalendar/lang/calendar-en.js"></script>
     <script type="text/javascript" src="include/jscalendar/calendar-setup.js"></script>
     <?php endif; ?>
-    <?php if (($_GET['lanaiVitals'] ?? '') === '1' && !empty($_SESSION['uid'])):
+    <?php if (lanai_package_enabled('seo') && ($_GET['lanaiVitals'] ?? '') === '1' && !empty($_SESSION['uid'])):
         require_once __DIR__.'/../administrator/access.php';
         $vitalsUser = $db->GetRow('SELECT userId,userActive,userPrivilege FROM '.$cfg['tablepre'].'user WHERE userId='.(int)$_SESSION['uid']);
         if (lanai_admin_allowed($vitalsUser)): ?>

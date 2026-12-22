@@ -30,7 +30,7 @@ $items=$db->SelectLimit("SELECT * FROM ".$cfg['tablepre']."content WHERE conActi
 while($items && !$items->EOF){
     $item = new FeedItem();
     $item->title = $items->fields['conTitle'];
-    $item->link = LanaiSeo::url($cfg, (int)$items->fields['conId']);
+    $item->link = LanaiMetadata::url($cfg, (int)$items->fields['conId']);
     $words = $items->fields['conBody1'];
 	$words = preg_replace("'<script[^>]*>.*?</script>'si","",$words);
 	$words = preg_replace('/<a\s+.*?href="([^"]+)"[^>]*>([^<]+)<\/a>/is','\2 (\1)', $words);

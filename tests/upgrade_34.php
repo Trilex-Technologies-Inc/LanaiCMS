@@ -18,7 +18,30 @@ try {
     }
     $db->Execute("INSERT INTO {$t}meta VALUES (1)");
     $db->Execute("INSERT INTO {$t}content VALUES (7)");
-    lanai_upgrade_34($db, $t);
+    require_once dirname(__DIR__).'/administrator/access.php';
+    require_once dirname(__DIR__).'/include/lanai/class.system.php';
+    define('LANAI_ADMIN_REQUEST', true);
+    $route = lanai_admin_route(dirname(__DIR__), 'setting', 'upgrade');
+    $sys_lanai = new Systems();
+    $isFullAdmin = true;
+    $cfg = ['tablepre' => $t];
+    $_SESSION = [];
+    $render = function ($method, $post) use ($db, $cfg, $route, $sys_lanai, $isFullAdmin) {
+        $_SERVER['REQUEST_METHOD'] = $method;
+        $_POST = $post;
+        ob_start();
+        include $route['file'];
+        return ob_get_clean();
+    };
+    $form = $render('GET', []);
+    if (!preg_match('/name="csrf_token" value="([^"]+)"/', $form, $match)) throw new RuntimeException('Missing token.');
+    $post = ['csrf_token' => $match[1], 'backup' => 'confirmed'];
+    foreach ([['csrf_token' => $match[1]], ['backup' => 'confirmed', 'csrf_token' => 'wrong']] as $bad) {
+        if (!str_contains($render('POST', $bad), 'Request rejected')) throw new RuntimeException('Invalid request accepted.');
+    }
+    if (in_array($t.'seo_routes', $db->MetaTables('TABLES'), true)) throw new RuntimeException('Premature upgrade.');
+    if (!str_contains($render('POST', $post), 'upgrade complete')) throw new RuntimeException('Browser upgrade failed.');
+    if (!str_contains($render('POST', $post), 'Request rejected')) throw new RuntimeException('Token reused.');
     if ($db->GetOne("SELECT mtaSeo FROM {$t}meta") !== '{"routes":true}') throw new RuntimeException('Missing route flag.');
     $db->Execute("UPDATE {$t}meta SET mtaSeo=?, mtaSeoHistory=?", ['{"title":"Keep","index":false}', '[{}]']);
     $db->Execute("UPDATE {$t}content SET conSeo=?", ['{"title":"Page"}']);

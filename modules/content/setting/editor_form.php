@@ -31,7 +31,7 @@ $contentLabel = static function($en,$th) { return lanai_translate($en, null, $th
 <textarea id="content-body2" name="conBody2" class="tinymce form-control mb-3" rows="6"><?= $contentEscape($contentValues['conBody2']) ?></textarea>
 <p id="content-editor-status" role="status" aria-live="polite" data-fallback="<?= $contentEscape(lanai_translate('The visual editor could not load. You can still edit the HTML and use the insert controls above.')) ?>"></p>
 <div class="d-flex flex-wrap gap-3 mt-3">
-<?php if (!empty($isFullAdmin) && property_exists($obMeta, 'mtaSeo')):
+<?php if (!empty($isFullAdmin) && property_exists($obMeta, 'mtaSeo') && lanai_package_enabled('seo')):
     require_once dirname(__DIR__, 2).'/seo/module.php';
     $seoGlobal = false;
     $seoValues = LanaiSeo::decode($contentValues['conSeo'] ?? null);

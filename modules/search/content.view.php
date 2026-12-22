@@ -1,5 +1,5 @@
 <?php
-$link = LanaiSeo::url($cfg, (int)$this->rs->fields['conId']);
+$link = LanaiMetadata::url($cfg, (int)$this->rs->fields['conId']);
 ?>
 
 <div class="card mb-3 shadow-sm border-0">

@@ -9,12 +9,13 @@
 	include_once( $modfunction ); 
 	
 	
-	$module=new Module();
-	?><span class="txtContentTitle"><?=_MODULE_SETTING; ?></span><br/><br/>
-	<?=_MODULE_SETTING_INSTRUCTION; ?><br/><br/>
+    require dirname(__DIR__,3).'/administrator/discovered.php';
+    $module=new Module();
+	?><p><a class="btn btn-primary" href="setting.php?modname=module&amp;mf=packages">Manage packages / Upload ZIP</a></p><span class="txtContentTitle"><?=_MODULE_SETTING; ?></span><br/><br/>
+	
 	
 	<img src="theme/<?=$cfg['theme']; ?>/images/new.gif" border="0" align="absmiddle"/>
-	<a href="<?=$_SERVER['PHP_SELF']?>?modname=<?=$module_name?>&mf=modnew" ><?=_NEW; ?></a>&nbsp;&nbsp; 
+	<a href="<?=$_SERVER['PHP_SELF']?>?modname=<?=$module_name?>&mf=modnew" >Legacy installer</a>&nbsp;&nbsp; 
 	
 	<img src="theme/<?=$cfg['theme']; ?>/images/ok.gif" border="0" align="absmiddle"/>
 	<button type="button" onclick="chk_mactive();"><?=_ACTIVE; ?></button>&nbsp;&nbsp;

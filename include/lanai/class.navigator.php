@@ -22,7 +22,7 @@
 							$prelink="module.php?modname=".$rsmod->fields['modName'];
 						}
 					} else if ($rsmx->fields['mnuType']=="c"){
-							$prelink = LanaiSeo::path($cfg, (int)$rsmx->fields['conId']);
+							$prelink = LanaiMetadata::path($cfg, (int)$rsmx->fields['conId']);
 					} else {
 						$prelink=$rsmx->fields['mnuUrl'];
 					}

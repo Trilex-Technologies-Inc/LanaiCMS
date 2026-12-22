@@ -3,6 +3,20 @@ if (session_id() == '') {
     session_start();
 }
 
+// A new installation may already have written or manually copied its configuration.
+$step = $_REQUEST['step'] ?? '';
+$finishing = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && (
+    ($step === '5' && !empty($_SESSION['lanai_database_ready'])) ||
+    ($step === '6' && !empty($_SESSION['lanai_config_verified']))
+);
+$configPath = dirname(__DIR__).'/config.inc.php';
+if (!$finishing && (file_exists($configPath) || is_link($configPath))
+    && (!is_file($configPath) || !is_readable($configPath) || @filesize($configPath) !== 0)) {
+    require __DIR__.'/upgrade_notice.php';
+    return;
+}
+define('LANAI_INSTALL_ENTRY', true);
+
 include_once("../include/lanai/class.system.php");
 $sys_lanai = new Systems();
 

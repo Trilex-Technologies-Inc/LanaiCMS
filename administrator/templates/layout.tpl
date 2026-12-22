@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="assets/vendor/bootstrap/css/bootstrap.min.css">
   <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="assets/admin.css">
+  {if $adminFull && !empty($packages.shop)}<link rel="stylesheet" href="assets/shop-admin.css">{/if}
   <link rel="stylesheet" href="include/jscalendar/calendar-brown.css">
   <script src="include/jscalendar/calendar.js"></script>
   <script src="include/jscalendar/lang/calendar-en.js"></script>
@@ -45,11 +46,17 @@
           <li><a class="settings-nav-link" data-module="block" href="setting.php?modname=block"><i class="bi bi-grid-3x3-gap"></i><span>{$adminLabels['Blocks']}</span></a></li>
           <li><a class="settings-nav-link" data-module="theme" href="setting.php?modname=theme"><i class="bi bi-palette"></i><span>{$adminLabels['Theme']}</span></a></li>
           <li><a class="settings-nav-link" data-module="language" href="setting.php?modname=language"><i class="bi bi-translate"></i><span>{$adminLabels['Language']}</span></a></li>
-          <li><a class="settings-nav-link" data-module="seo" href="setting.php?modname=seo"><i class="bi bi-search"></i><span>SEO Manager</span></a></li>
+          {if !empty($packages.seo)}<li><a class="settings-nav-link" data-module="seo" href="setting.php?modname=seo"><i class="bi bi-search"></i><span>SEO Manager</span></a></li>{/if}
+          {if !empty($packages.service)}
+          <li><a class="settings-nav-link" data-module="service" href="setting.php?modname=service"><i class="bi bi-tools"></i><span>Service Manager</span></a></li>
+          {else}
+          <li><a class="settings-nav-link" href="setting.php?modname=module&amp;mf=packages"><i class="bi bi-tools"></i><span>Service Manager</span><small class="text-muted ms-auto">Setup</small></a></li>
+          {/if}
           <li><a class="settings-nav-link" data-module="privacy" href="setting.php?modname=privacy"><i class="bi bi-shield-check"></i><span>{$adminLabels['Privacy &amp; Compliance']}</span></a></li>
           <li><a class="settings-nav-link" data-module="config" href="setting.php?modname=config"><i class="bi bi-sliders"></i><span>{$adminLabels['Configuration']}</span></a></li>
         </ul>
       </section>{/if}
+      {if $adminFull && !empty($shopNavigation)}{include file=$shopNavigation}{/if}
       {if $adminFull}<section class="settings-nav-section">
         <p class="settings-nav-label">{$adminLabels['Workspace']}</p>
         <ul class="settings-nav-list">
@@ -109,6 +116,7 @@
 
 <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 <script src="assets/js/admin.js"></script>
+{if $adminFull && !empty($packages.shop)}<script src="assets/js/shop-navigation.js"></script>{/if}
 <script src="assets/vendor/sweetalert2/sweetalert2.all.min.js"></script>
 <script src="assets/js/lanai-bootstrap-icons.js"></script>
 

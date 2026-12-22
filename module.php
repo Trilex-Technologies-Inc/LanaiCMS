@@ -17,10 +17,14 @@ if (($_REQUEST['modname'] ?? '') === 'member') { header('Cache-Control: no-store
 ob_start();
 include_once('setconfig.inc.php');
 $bootstrapOutput = ob_get_clean();
+if (in_array($_REQUEST['modname'] ?? '', ['shop','seo'],true) && !lanai_package_enabled($_REQUEST['modname'])) {
+    http_response_code(404);
+    exit;
+}
 // setconfig.inc.php may emit the permission-warning script. Suppress it here so
 // bootstrap output cannot precede the document doctype or pollute the error log.
 if (isset($cfg['slugs'])) {
-    require __DIR__.'/modules/seo/dispatch.php';
+    require __DIR__.'/include/lanai/dispatch.php';
 }
 include_once('include/header.inc.php');
 

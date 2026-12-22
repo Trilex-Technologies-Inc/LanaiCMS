@@ -93,10 +93,10 @@ $turnstile_enabled = ($captcha_provider === 'cloudflare' && $turnstile_site_key 
 
                 <?php if ($captcha_provider === 'default') { ?>
                     <div class="mb-3">
-                        <label class="form-label"><?= _MEMBER_CAPTEXT; ?></label>
-                        <div class="d-flex align-items-center gap-2">
-                            <input type="text" name="captext" class="form-control w-auto" size="12" maxlength="5" placeholder="<?= defined('_ENTER_CAPTCHA') ? _ENTER_CAPTCHA : 'Enter captcha'; ?>">
-                            <img src="images/captcha.php?hash=<?= md5(time()); ?>" alt="Captcha" class="border rounded">
+                        <label for="login-captext" class="form-label"><?= _MEMBER_CAPTEXT; ?></label>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <input type="text" id="login-captext" name="captext" class="form-control" style="flex: 1 1 10rem; min-width: 0;" maxlength="5" placeholder="<?= defined('_ENTER_CAPTCHA') ? _ENTER_CAPTCHA : 'Enter captcha'; ?>">
+                            <img src="images/captcha.php?hash=<?= md5(time()); ?>" alt="Captcha" class="border rounded flex-shrink-0">
                         </div>
                         <small class="text-muted">Enter the captcha text as shown above.</small>
                     </div>

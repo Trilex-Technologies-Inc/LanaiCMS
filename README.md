@@ -2,6 +2,29 @@
 
 Lanai Content Management System
 
+## What's new in 3.4b
+
+Since 3.3b, LanaiCMS has gained a module scanner, a ZIP installer and built-in support for search-friendly page URLs. You can run the core site without installing any optional packages.
+
+**Upgrading from 3.3b?** Back up your files and database, preserve `config.inc.php` and your uploads, then follow the [3.4b upgrade steps](#installing-or-upgrading-to-34b). Run the database upgrade once through administration or the CLI, even if you don't plan to install SEO Manager.
+
+### Changes for site administrators
+
+- **Module discovery.** Open **Modules** to find trusted modules copied into `modules/`. The scanner reads metadata without running the module's PHP code. You can register a module or launch its own installer.
+- **Package management.** Upload an original release ZIP to install or update an extension. Lanai checks its SHA-256 digest against the release catalog and checks dependencies. The upload page no longer lists available packages. **Manage installed packages** appears after installation and lets you disable or re-enable extensions without deleting their data.
+- **Optional extensions.** SEO Manager and Shop ship separately from core. The eBay Connector requires Shop. See [package setup](#optional-packages-in-34b) for installation order and requirements.
+- **Installation and upgrades.** The setup wizard verifies the site URL and file paths and protects an existing configuration. Full administrators can now run the 3.3b database upgrade from the settings screen or the command line.
+
+### Changes for editors and visitors
+
+- **Search and sharing.** Core handles page URLs, redirects, metadata, sitemaps and crawler rules. The optional [SEO Manager](#seo-manager) adds an editor assistant, site audits and Google Search Console integration. Existing public routes continue to work when the manager is disabled.
+- **Image loading.** Media can generate 640 and 1280 pixel variants of eligible JPEG and PNG uploads. The Bootstrap theme prioritizes the first carousel image, loads later slides on demand and defers scripts.
+
+### Changes for developers
+
+- Added [PHP 8.3 checks](#php-83-checks) for syntax and runtime compatibility, plus regression tests for database metadata, the 3.4b upgrade, module discovery and package installation.
+- Added a [release builder](tools/RELEASE.md) that can produce the core ZIP from a clean checkout. Building the separate extension ZIPs also requires their source files.
+
 ## Runtime requirements
 
 - PHP 8.3 with the `mysqli`, `mbstring`, `xml`, and `gd` extensions enabled.
@@ -17,9 +40,7 @@ For the separate MySQL or MariaDB metadata regression, set `LANAI_TEST_DB`, `LAN
 
 ## Module discovery
 
-### One-time update
-
-Back up your site and database. Apply older Shop setup overlays first if you plan to use them, since those archives include an earlier package helper. Extract LanaiCMS-3.4b-Module-Discovery.zip into the site root, usually public_html, preserving paths. Merge any local edits to the core files before replacing them. This update includes setconfig.inc.php, the CMS bootstrap. Your personal config.inc.php is excluded. No database migration, cron job or reinstallation of existing modules is required.
+Module discovery is included in 3.4b. A fresh installation needs no separate discovery update.
 
 ### Add a module
 
@@ -55,13 +76,13 @@ The ID must match the folder. For a dependency use a minimum version such as `"r
 
 ## Optional packages in 3.4b
 
-Use **Modules → Manage packages / Upload ZIP** as a full administrator. PHP ZIP is required for web installation. Upload the original archive from the matching release. Back up files and the database first. Package installation replaces package files and preserves database records. Disabling hides functionality while retaining settings and content. On shared hosting, check PHP write access to modules and the destination asset directories.
+Use **Modules → Manage packages / Upload ZIP** as a full administrator. The PHP ZIP extension is required to upload packages. After installation, select **Manage installed packages** to open settings or enable and disable packages. Upload the original archive from the matching release. Back up files and the database first. Package installation replaces package files and preserves database records. Disabling hides functionality while retaining settings and content. On shared hosting, check PHP write access to modules and the destination asset directories.
 
 SEO Manager and Shop install independently. For Shop, open its settings and select Install Shop or Upgrade Shop if prompted. Shop 8 adds eBay automation, separate website allocations for linked listings, promotions, reports and saved cart recovery alongside member order history, shipment tracking and returns. It supports manual payment, Interac e-Transfer, Stripe and PayPal, with optional Canadian shipping and tax calculations. Review stock and SMTP settings before enabling it under Shop → Orders. Install the optional eBay Connector after Shop. Open Shop and apply any requested table update before enabling imports. Disable the connector first if disabling Shop. Remove any public menu links to a disabled Shop.
 
 ## SEO Manager
 
-After installing the optional package, full administrators can open **Site → SEO Manager** at `setting.php?modname=seo`. New installs include SEO storage. On 3.3b, run the CLI upgrade below or back up the database and save this form once using a database account with CREATE and ALTER permissions. This creates the prefixed `seo_routes` table and adds nullable `conSeo`, `mtaSeo` and `mtaSeoHistory` columns to the prefixed content and meta tables. Existing pages work before this upgrade.
+After installing the optional package, full administrators can open **Site → SEO Manager** at `setting.php?modname=seo`. New installs include SEO storage. When upgrading from 3.3b, follow the [database upgrade steps](#installing-or-upgrading-to-34b). The upgrade creates the prefixed `seo_routes` table and adds nullable `conSeo`, `mtaSeo` and `mtaSeoHistory` columns to the prefixed content and meta tables. Existing pages work before this upgrade.
 
 Set a homepage title, default description and homepage canonical URL. Open **Content → Edit → SEO** for individual page overrides. Blank fields use the page title, a plain-text excerpt and the configured site URL. The site-wide indexing switch overrides individual page preferences. Use noindex to discourage indexing and keep the page crawlable so crawlers can read the directive.
 
@@ -122,7 +143,7 @@ The shared header emits Open Graph and X (Twitter) cards and Schema.org JSON-LD.
 - For subdirectory installations, publish crawler rules at the domain root and use domain-relative paths such as `/cms/archive/`. Check the configured base URL and enable clean content URLs only when the matching rewrite rules work.
 - Run `php modules/seo/tests/seo_test.php` and `php modules/seo/tests/audit_test.php` with PDO SQLite, DOM, SimpleXML and mbstring for the SEO regression checks.
 
-## Recent changes
+## Features already available in 3.3b
 
 ### Interface languages
 
@@ -204,7 +225,7 @@ For an existing site, back up the files and database and test on staging. Schema
 
 1. For 3.0a, 3.1a or 3.2a, first run `php install/upgrade_3.0_to_3.3b.php`. Skip this step for 3.3b.
 2. Sign in as a full administrator, open `setting.php?modname=setting&mf=upgrade`, confirm the backup and select **Upgrade to 3.4b**. Keep the uploaded `install/` directory until this succeeds. Alternatively run `php install/upgrade_3.3b_to_3.4b.php` via PHP CLI. It adds SEO storage and enables route support in site metadata. It can be repeated. If the script reports invalid SEO JSON, review the original value before retrying.
-3. Apply the current rewrite rules with the correct installation path. Verify administrator and member sign-in, roles, content, media, cookie preferences, SEO Manager, saved slugs and the sitemap. Remove the deployed `install/` directory after installation or upgrade.
+3. Apply the current rewrite rules with the correct installation path. Verify administrator and member sign-in, roles, content, media, cookie preferences and the sitemap. If you use SEO Manager, check its settings and any saved page URLs. Remove the deployed `install/` directory after installation or upgrade.
 
 The 3.0 to 3.3b migration is rerunnable and only adds or widens schema and seeds missing 3.3b role/module records. It maps legacy `m` accounts without a role to Editor and `u` accounts without a role to Subscriber; existing role assignments and administrator accounts are left unchanged. It does not drop older tables or convert retired News/log data. The legacy CAPTCHA image endpoint is served separately from the database; if it fails after upgrading, check the deployed `images/captcha.php`, its font file, PHP GD/FreeType support, and the web-server/PHP error log.
 

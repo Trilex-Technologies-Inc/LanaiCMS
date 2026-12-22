@@ -89,7 +89,7 @@
     {$setModule}
   {else}
     <div class="container module-content-shell">
-      <div class="row g-5">
+      <div class="row gy-5">
         {if $nameModule|strstr:'forum'}
           <div class="col-md-12">
             <div class="article-content bg-white p-4 rounded shadow-sm">
